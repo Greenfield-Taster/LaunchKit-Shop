@@ -32,8 +32,8 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
     expect(brightPalette.onPrimary).not.toBe("#ffffff");
   });
 
-  it("transliterates Ukrainian and spaces into valid npm package slugs", () => {
-    expect(toPackageSlug("Кава Дім")).toBe("kava-dim");
+  it("normalizes brand names with spaces and punctuation into valid npm package slugs", () => {
+    expect(toPackageSlug("Coffee House")).toBe("coffee-house");
     expect(toPackageSlug("My Cool Shop!")).toBe("my-cool-shop");
   });
 
@@ -41,7 +41,7 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
     const parsed = parseCliArgs([
       "demo-shop",
       "--brand",
-      "Демо Магазин",
+      "Demo Store",
       "--color",
       "#10b981",
       "--no-install",
@@ -50,7 +50,7 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
     ]);
     expect(parsed).toMatchObject({
       name: "demo-shop",
-      brand: "Демо Магазин",
+      brand: "Demo Store",
       color: "#10b981",
       install: false,
       git: true,
@@ -62,7 +62,7 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
     expect(PROMO_CODES.WELCOME).toEqual({ discount: 15, type: "percentage" });
     expect(PROMO_CODES.SALE10).toEqual({ discount: 10, type: "percentage" });
     expect(PROMO_CODES.SAVE50).toEqual({ discount: 50, type: "fixed" });
-    expect(buildCartKey(1, "Колір: Графіт")).toBe("1::Колір: Графіт");
+    expect(buildCartKey(1, "Color: Graphite")).toBe("1::Color: Graphite");
     expect(buildCartKey(1)).toBe("1");
   });
 });
@@ -80,14 +80,14 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
     tempRoot = await mkdtemp(join(tmpdir(), "lk-shop-test-"));
 
     const result = await scaffoldShop({
-      rawName: "Кава Дім",
+      rawName: "Coffee House",
       brandColor: "#2563eb",
       cwd: tempRoot,
       install: false,
       silent: true,
     });
 
-    expect(result.packageSlug).toBe("kava-dim");
+    expect(result.packageSlug).toBe("coffee-house");
     expect(existsSync(join(result.projectDir, ".gitignore"))).toBe(true);
     expect(existsSync(join(result.projectDir, ".github"))).toBe(false);
     expect(existsSync(join(result.projectDir, "cli"))).toBe(false);
@@ -97,7 +97,7 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
     const pkg = JSON.parse(
       await readFile(join(result.projectDir, "package.json"), "utf-8"),
     );
-    expect(pkg.name).toBe("kava-dim");
+    expect(pkg.name).toBe("coffee-house");
     expect(pkg.dependencies.react).toBeDefined();
     expect(pkg.dependencies["react-router-dom"]).toBeDefined();
     expect(pkg.dependencies["@mui/material"]).toBeUndefined();
@@ -109,13 +109,13 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
       join(result.projectDir, "src/utils/storeInfo.js"),
       "utf-8",
     );
-    expect(storeInfo).toContain('name: "Кава Дім"');
+    expect(storeInfo).toContain('name: "Coffee House"');
 
     const seoData = await readFile(
       join(result.projectDir, "src/utils/seoData.js"),
       "utf-8",
     );
-    expect(seoData).toContain('export const SITE_NAME = "Кава Дім";');
+    expect(seoData).toContain('export const SITE_NAME = "Coffee House";');
 
     const vars = await readFile(
       join(result.projectDir, "src/styles/_variables.scss"),

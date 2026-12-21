@@ -1,6 +1,6 @@
 {
   "name": "@greenfield-taster/launchkit-shop",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "type": "module",
   "description": "Run `npx @greenfield-taster/launchkit-shop` — interactive CLI wizard to scaffold a React 19 e-commerce storefront with an auto-generated color palette",
   "keywords": [
@@ -32,10 +32,10 @@
     "create": "node cli/create.js"
   },
   "devDependencies": {
-    "@eslint/js": "^9.22.0",
+    "@eslint/js": "^10.0.1",
     "@vitejs/plugin-react": "^5.1.4",
-    "eslint": "^9.22.0",
-    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
     "lucide-react": "^0.577.0",

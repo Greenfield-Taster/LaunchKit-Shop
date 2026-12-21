@@ -2,7 +2,7 @@ import { cp, readFile, writeFile, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { execSync } from "child_process";
+import { execSync, spawn } from "child_process";
 import {
   isValidHex,
   normalizeHex,
@@ -163,6 +163,70 @@ ${runCmd} dev
   await writeFile(resolve(projectDir, "README.md"), content, "utf-8");
 }
 
+function runInstallQuietly(pm, projectDir, silent) {
+  return new Promise((res) => {
+    const installArgs =
+      pm === "npm" ? ["install", "--no-fund", "--no-audit"] : ["install"];
+    const frames = ["◐", "◓", "◑", "◒"];
+    let frameIdx = 0;
+    let timer = null;
+
+    const isTTY = !silent && Boolean(process.stdout.isTTY);
+    if (isTTY) {
+      process.stdout.write(
+        `  \x1b[36m${frames[0]}\x1b[0m  Installing dependencies with ${pm}...`
+      );
+      timer = setInterval(() => {
+        frameIdx = (frameIdx + 1) % frames.length;
+        process.stdout.write(
+          `\r  \x1b[36m${frames[frameIdx]}\x1b[0m  Installing dependencies with ${pm}...`
+        );
+      }, 120);
+    } else if (!silent) {
+      console.log(`  ◇  Installing dependencies with ${pm}...`);
+    }
+
+    const child = spawn(pm, installArgs, {
+      cwd: projectDir,
+      stdio: "pipe",
+      shell: true,
+    });
+
+    child.on("close", (code) => {
+      if (timer) clearInterval(timer);
+      if (code === 0) {
+        if (isTTY) {
+          process.stdout.write(
+            `\r\x1b[2K  \x1b[32m◇\x1b[0m  Dependencies installed with ${pm}\n`
+          );
+        }
+        res(true);
+      } else {
+        if (isTTY) {
+          process.stdout.write(
+            `\r\x1b[2K  \x1b[33m▲\x1b[0m  Automatic install failed — run "${pm} install" inside the project folder\n`
+          );
+        } else if (!silent) {
+          console.log(
+            `  ▲  Automatic install failed — run "${pm} install" inside the project folder`
+          );
+        }
+        res(false);
+      }
+    });
+
+    child.on("error", () => {
+      if (timer) clearInterval(timer);
+      if (isTTY) {
+        process.stdout.write(
+          `\r\x1b[2K  \x1b[33m▲\x1b[0m  Automatic install failed — run "${pm} install" inside the project folder\n`
+        );
+      }
+      res(false);
+    });
+  });
+}
+
 export async function scaffoldShop({
   rawName,
   brandName,
@@ -179,11 +243,15 @@ export async function scaffoldShop({
   const projectDir = resolve(cwd, packageSlug);
 
   if (existsSync(projectDir)) {
-    throw new Error(`Папка "${packageSlug}" вже існує.`);
+    throw new Error(`Directory "${packageSlug}" already exists.`);
   }
 
   if (!isValidHex(normalizedColor)) {
-    throw new Error(`Невірний hex колір: ${brandColor}`);
+    throw new Error(`Invalid hex color: ${brandColor}`);
+  }
+
+  if (!silent) {
+    console.log(`  \x1b[32m◇\x1b[0m  Scaffolding project in ./${packageSlug}`);
   }
 
   await mkdir(projectDir, { recursive: true });
@@ -232,20 +300,23 @@ export async function scaffoldShop({
   if (git) {
     try {
       execSync("git init", { cwd: projectDir, stdio: "ignore" });
+      if (!silent) {
+        console.log("  \x1b[32m◇\x1b[0m  Initialized Git repository");
+      }
     } catch {}
   }
 
+  let installed = false;
   if (install) {
-    if (!silent) console.log(`Встановлюю залежності через ${pm}...`);
-    try {
-      execSync(`${pm} install`, { cwd: projectDir, stdio: silent ? "ignore" : "inherit" });
-    } catch {
-      if (!silent) {
-        console.log(`${pm} install не вдалось. Запустіть вручну:`);
-        console.log(`  cd ${packageSlug} && ${pm} install`);
-      }
-    }
+    installed = await runInstallQuietly(pm, projectDir, silent);
   }
 
-  return { projectDir, packageSlug, displayBrand, palette, normalizedColor };
+  return {
+    projectDir,
+    packageSlug,
+    displayBrand,
+    palette,
+    normalizedColor,
+    installed,
+  };
 }

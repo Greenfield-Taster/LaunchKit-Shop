@@ -1,11 +1,3 @@
-const CYRILLIC_MAP = {
-  а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ye",
-  ж: "zh", з: "z", и: "y", і: "i", ї: "yi", й: "y", к: "k", л: "l",
-  м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u",
-  ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ь: "",
-  ю: "yu", я: "ya", ы: "y", э: "e", ё: "yo", ъ: "",
-};
-
 export function isValidHex(hex) {
   if (typeof hex !== "string") return false;
   return /^#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(hex.trim());
@@ -170,32 +162,31 @@ export function buildColorBlock(palette) {
   return lines.join("\n");
 }
 
+const SCALE_STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900"];
+
 export function renderTerminalPalettePreview(palette) {
   const swatch = (hex) => {
     const { r, g, b } = hexToRGB(hex);
-    return `\x1b[48;2;${r};${g};${b}m  \x1b[0m`;
+    return `\x1b[38;2;${r};${g};${b}m██\x1b[0m`;
   };
 
-  const primaryRow = Object.values(palette.primary).map(swatch).join("");
-  const secondaryRow = Object.values(palette.secondary).map(swatch).join("");
-  const neutralRow = Object.values(palette.neutrals).map(swatch).join("");
+  const buildRow = (scale) => SCALE_STEPS.map((s) => swatch(scale[s])).join("");
 
   return [
-    `  Primary:   ${primaryRow}  (${palette.primary[500]})`,
-    `  Secondary: ${secondaryRow}  (${palette.secondary[500]})`,
-    `  Neutrals:  ${neutralRow}`,
+    `  │  ${"Primary".padEnd(11)}${buildRow(palette.primary)}  \x1b[2m${palette.primary[500]}\x1b[0m`,
+    `  │  ${"Secondary".padEnd(11)}${buildRow(palette.secondary)}  \x1b[2m${palette.secondary[500]}\x1b[0m`,
+    `  │  ${"Neutrals".padEnd(11)}${buildRow(palette.neutrals)}  \x1b[2m${palette.neutrals[50]} -> ${palette.neutrals[900]}\x1b[0m`,
   ].join("\n");
 }
 
 export function toPackageSlug(input, fallback = "my-shop") {
-  const transliterated = String(input || "")
+  const normalized = String(input || "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
     .trim()
-    .toLowerCase()
-    .split("")
-    .map((ch) => (ch in CYRILLIC_MAP ? CYRILLIC_MAP[ch] : ch))
-    .join("");
+    .toLowerCase();
 
-  const slug = transliterated
+  const slug = normalized
     .replace(/[^a-z0-9._-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .replace(/-{2,}/g, "-");

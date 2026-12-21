@@ -15,8 +15,8 @@ function createPrompter() {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const ask = (question, defaultVal = "") =>
     new Promise((res) => {
-      const suffix = defaultVal ? ` (${defaultVal})` : "";
-      rl.question(`${question}${suffix}: `, (answer) => {
+      const suffix = defaultVal ? ` \x1b[2m(${defaultVal})\x1b[0m` : "";
+      rl.question(`  \x1b[36m◆\x1b[0m  ${question}${suffix}: `, (answer) => {
         res(answer.trim() || defaultVal);
       });
     });
@@ -28,9 +28,8 @@ async function main() {
   const pm = detectPackageManager(cliArgs.pm);
 
   console.log("");
-  console.log("  LaunchKit Shop — створення нового магазину");
-  console.log("  ==========================================");
-  console.log("");
+  console.log("  \x1b[1m┌  LaunchKit Shop\x1b[0m");
+  console.log("  │");
 
   let rawName = cliArgs.name;
   let brandName = cliArgs.brand;
@@ -40,18 +39,17 @@ async function main() {
     const { rl, ask } = createPrompter();
     try {
       if (!rawName) {
-        rawName = await ask("Назва проекту / бренду");
+        rawName = await ask("Project name");
       }
       if (!rawName) {
-        console.log("Назва проекту обов'язкова.");
+        console.log("  │");
+        console.log("  \x1b[31m└  Project name is required.\x1b[0m\n");
         process.exit(1);
       }
 
-      console.log("");
-      console.log("  Основний колір бренду — кнопки, акценти, футер.");
-      console.log("  Вся палітра та контраст тексту згенеруються автоматично.");
+      console.log("  │");
       if (!colorInput) {
-        colorInput = await ask("Hex колір", DEFAULT_COLOR);
+        colorInput = await ask("Brand hex color", DEFAULT_COLOR);
       }
     } finally {
       rl.close();
@@ -59,22 +57,26 @@ async function main() {
   } else {
     rawName = rawName || "my-shop";
     colorInput = colorInput || DEFAULT_COLOR;
+    console.log(`  \x1b[32m◇\x1b[0m  Project name: ${rawName}`);
+    console.log(`  \x1b[32m◇\x1b[0m  Brand hex color: ${colorInput}`);
   }
 
   if (!isValidHex(colorInput)) {
-    console.log(`Невірний hex колір: ${colorInput}`);
+    console.log("  │");
+    console.log(`  \x1b[31m└  Invalid hex color: ${colorInput}\x1b[0m\n`);
     process.exit(1);
   }
 
   const normalizedColor = normalizeHex(colorInput);
   const previewPalette = generatePalette(normalizedColor);
-  console.log("");
-  console.log("  Прев'ю згенерованої палітри:");
+
+  console.log("  │");
+  console.log("  \x1b[32m◇\x1b[0m  Generated palette");
   console.log(renderTerminalPalettePreview(previewPalette));
-  console.log("");
+  console.log("  │");
 
   try {
-    const { packageSlug, displayBrand } = await scaffoldShop({
+    const { packageSlug, displayBrand, installed } = await scaffoldShop({
       rawName,
       brandName,
       brandColor: normalizedColor,
@@ -84,17 +86,20 @@ async function main() {
     });
 
     const runCmd = pm === "npm" ? "npm run" : pm;
+    console.log("  │");
+    console.log(
+      `  \x1b[1m└  Storefront "${displayBrand}" is ready!\x1b[0m`
+    );
     console.log("");
-    console.log(`  Готово! Магазин "${displayBrand}" створено в папці "${packageSlug}".`);
-    console.log("  Запускайте:");
-    console.log(`    cd ${packageSlug}`);
-    if (!cliArgs.install) {
-      console.log(`    ${pm} install`);
+    console.log(`     cd ${packageSlug}`);
+    if (!cliArgs.install || !installed) {
+      console.log(`     ${pm} install`);
     }
-    console.log(`    ${runCmd} dev`);
+    console.log(`     ${runCmd} dev`);
     console.log("");
   } catch (err) {
-    console.error(`Помилка: ${err.message}`);
+    console.log("  │");
+    console.error(`  \x1b[31m└  Error: ${err.message}\x1b[0m\n`);
     process.exit(1);
   }
 }
