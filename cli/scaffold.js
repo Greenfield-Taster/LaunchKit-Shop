@@ -141,8 +141,7 @@ E-commerce storefront scaffolded with [\`@greenfield-taster/launchkit-shop\`](ht
 ## Getting started
 
 \`\`\`bash
-${pm} install
-${runCmd} dev
+${pm} install && ${runCmd} dev
 \`\`\`
 
 ## Scripts

@@ -11,6 +11,7 @@ import {
   parseCliArgs,
 } from "../cli/palette.js";
 import { scaffoldShop } from "../cli/scaffold.js";
+import { formatStartCommand } from "../cli/prompts.js";
 import { PROMO_CODES, buildCartKey } from "../src/contexts/cart/CartProvider.jsx";
 
 describe("LaunchKit-Shop palette & CLI helpers", () => {
@@ -56,6 +57,8 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
       git: true,
       yes: true,
     });
+    expect(formatStartCommand("demo-shop", "npm", true)).toContain("cd demo-shop");
+    expect(formatStartCommand("demo-shop", "npm", true)).toContain("npm run dev");
   });
 
   it("exposes WELCOME, SALE10, SAVE50 promo codes and variant cart keys", () => {

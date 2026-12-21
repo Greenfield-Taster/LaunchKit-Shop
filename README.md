@@ -25,11 +25,10 @@ Non-interactive CLI flags:
 npx @greenfield-taster/launchkit-shop my-shop --brand "My Shop" --color #2563eb --git -y
 ```
 
-Then start the dev server:
+Then start the dev server (single copyable command, also offered for 1-key clipboard copy at the end of the CLI):
 
 ```bash
-cd my-shop
-npm run dev
+cd my-shop && npm run dev
 ```
 
 ### CLI options
@@ -46,10 +45,11 @@ npm run dev
 
 All storefront UI copy, sample products, shipping presets, legal modals, and CLI prompts are written in clean English out of the box and live in plain, easy-to-edit files.
 
-## What's new in 1.2.0
+## What's new in 1.3.0
 
-- **100% English CLI & storefront** — every wizard prompt, status line, sample product, shipping preset, checkout flow, legal modal, and notification is now written in clean English.
-- **Polished, aligned CLI terminal UI** — redesigned the interactive wizard with a uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
+- **Interactive CLI checkboxes & one-tap clipboard launch** — toggle workspace options with arrow-key + spacebar checkboxes (`◼` / `◻`), and press `Enter` at the end of setup to copy the combined `cd <project> && npm run dev` command directly to your clipboard (or launch the dev server immediately).
+- **100% English CLI & storefront** — every wizard prompt, status line, sample product, shipping preset, checkout flow, legal modal, and notification is written in clean English.
+- **Polished, aligned CLI terminal UI** — uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
 - **Instant zero-dependency `npx` startup** — the CLI package ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-shop@latest` launches immediately.
 - **Lean zero-bloat dependency tree** — removed unused UI/OAuth packages (`@mui/material`, `@emotion/*`, `@react-oauth/google`, `prop-types`), shrinking `node_modules` by 50+ MB and speeding up scaffolding.
 - **Upgraded CLI wizard** — non-interactive flags, ANSI truecolor palette preview in the terminal, WCAG contrast calculation for text on primary surfaces, automatic Cyrillic-to-slug transliteration, brand-tinted SVG favicon, and clean `.gitignore` + `README.md` generation.
@@ -99,7 +99,7 @@ All storefront UI copy, sample products, shipping presets, legal modals, and CLI
 | Routing | React Router 7 |
 | Styling | SCSS design tokens + CSS custom properties |
 | Icons | Lucide React |
-| Linting | ESLint 9 (flat config, included in generated apps) |
+| Linting | ESLint 10 (flat config, included in generated apps) |
 
 ## Generated project structure
 
