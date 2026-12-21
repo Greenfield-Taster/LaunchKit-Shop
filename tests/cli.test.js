@@ -10,7 +10,7 @@ import {
   toPackageSlug,
   parseCliArgs,
 } from "../cli/palette.js";
-import { scaffoldShop } from "../cli/create.js";
+import { scaffoldShop } from "../cli/scaffold.js";
 import { PROMO_CODES, buildCartKey } from "../src/contexts/cart/CartProvider.jsx";
 
 describe("LaunchKit-Shop palette & CLI helpers", () => {
