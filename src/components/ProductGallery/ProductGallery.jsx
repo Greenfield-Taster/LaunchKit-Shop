@@ -5,7 +5,10 @@ import "./ProductGallery.scss";
 const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600' viewBox='0 0 800 600'%3E%3Crect fill='%23f3f4f6' width='800' height='600'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%239ca3af' font-family='sans-serif' font-size='24'%3ENo Image%3C/text%3E%3C/svg%3E";
 
 const ProductGallery = ({ images, alt, priority = false }) => {
-  const safeImages = images?.length > 0 ? images : [PLACEHOLDER_IMG];
+  const safeImages = useMemo(
+    () => (images?.length > 0 ? images : [PLACEHOLDER_IMG]),
+    [images],
+  );
   const hasRealImages = images?.length > 0;
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isTransitioning, setIsTransitioning] = useState(false);

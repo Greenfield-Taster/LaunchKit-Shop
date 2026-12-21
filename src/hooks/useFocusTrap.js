@@ -43,7 +43,7 @@ const useFocusTrap = (containerRef, { isActive = true, onClose, autoFocusRef } =
       document.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus();
     };
-  }, [isActive]);
+  }, [isActive, autoFocusRef, containerRef]);
 };
 
 export default useFocusTrap;

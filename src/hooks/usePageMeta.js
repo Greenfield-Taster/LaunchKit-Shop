@@ -31,7 +31,12 @@ const usePageMeta = ({
   jsonLd,
 } = {}) => {
   useEffect(() => {
-    const fullTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
+    const hasSiteName = title && title.includes(SITE_NAME);
+    const fullTitle = title
+      ? hasSiteName
+        ? title
+        : `${title} — ${SITE_NAME}`
+      : SITE_NAME;
     const desc = description || DEFAULT_DESCRIPTION;
     const canonicalUrl = path ? `${BASE_URL}${path}` : BASE_URL;
     const image = ogImage || DEFAULT_OG_IMAGE;

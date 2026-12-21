@@ -24,7 +24,7 @@ const Footer = () => {
       <div className="footer__container">
         <div className="footer__content">
           <div className="footer__brand">
-            <div className="footer__brand-logo">MY SHOP</div>
+            <div className="footer__brand-logo">{STORE_INFO.name}</div>
 
             <div className="footer__brand-social">
               <a
@@ -64,7 +64,7 @@ const Footer = () => {
                 <Link to="/catalog">Каталог товарів</Link>
               </li>
               <li>
-                <Link to="/catalog?sort=discount">Акції</Link>
+                <Link to="/catalog?categories=sale&sort=discount">Акції</Link>
               </li>
               <li>
                 <Link to="/contacts#faq">Доставка та оплата</Link>
@@ -124,7 +124,7 @@ const Footer = () => {
 
         <div className="footer__bottom">
           <div className="footer__copyright">
-            © {currentYear} MY SHOP. Всі права захищені.
+            © {currentYear} {STORE_INFO.name}. Всі права захищені.
           </div>
         </div>
       </div>

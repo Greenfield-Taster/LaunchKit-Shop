@@ -1,8 +1,7 @@
 import { useState } from "react";
-import PropTypes from "prop-types";
 import "./FAQ.scss";
 
-const FAQ = ({ items }) => {
+const FAQ = ({ items = [] }) => {
   const [openIndex, setOpenIndex] = useState(null);
 
   const toggleAccordion = (index) => {
@@ -22,6 +21,7 @@ const FAQ = ({ items }) => {
             className="faq__header"
             onClick={() => toggleAccordion(index)}
             aria-expanded={openIndex === index}
+            type="button"
           >
             <span className="faq__question">{item.question}</span>
             <svg
@@ -53,16 +53,6 @@ const FAQ = ({ items }) => {
       ))}
     </div>
   );
-};
-
-FAQ.propTypes = {
-  items: PropTypes.arrayOf(
-    PropTypes.shape({
-      question: PropTypes.string.isRequired,
-      answer: PropTypes.oneOfType([PropTypes.string, PropTypes.node])
-        .isRequired,
-    })
-  ).isRequired,
 };
 
 export default FAQ;
