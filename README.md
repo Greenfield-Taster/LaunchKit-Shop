@@ -1,225 +1,162 @@
 # LaunchKit Shop
 
-A command-line tool that scaffolds a ready-to-run React 19 e-commerce storefront. Answer two questions — a project name and one brand colour — and get a working app whose whole SCSS palette is computed from that colour.
+A command-line tool that scaffolds a clean, ready-to-run React 19 e-commerce storefront. Pick a project name and a single brand hex color — the CLI computes a complete SCSS + CSS custom-property palette with WCAG-compliant contrast, recolors the SVG favicon, configures store metadata, and installs dependencies automatically.
 
 - **npm:** https://www.npmjs.com/package/@greenfield-taster/launchkit-shop
-- **Sister package:** [`@greenfield-taster/launchkit-landing`](https://www.npmjs.com/package/@greenfield-taster/launchkit-landing) does the same for one-page landings.
+- **Sister package:** [`@greenfield-taster/launchkit-landing`](https://www.npmjs.com/package/@greenfield-taster/launchkit-landing) scaffolds modern one-page landing sites using the same color engine.
 
 ## Quick start
+
+Interactive wizard:
 
 ```bash
 npx @greenfield-taster/launchkit-shop
 ```
 
-The wizard asks for:
+Non-interactive CLI flags:
 
-1. **Project name** — becomes the folder name and the `name` in `package.json`.
-2. **Brand colour** as a hex value (default `#a66e4a`) — the full palette is generated from it.
+```bash
+npx @greenfield-taster/launchkit-shop my-shop --brand "My Shop" --color #2563eb --git -y
+```
 
-It then copies the template, writes the palette, installs dependencies, and prints the next step:
+Then start the dev server:
 
 ```bash
 cd my-shop
 npm run dev
 ```
 
-The template targets Ukrainian online shops, so the wizard prompts, the mock products and the sample store details are in Ukrainian. Everything is plain text in the generated project and can be replaced.
+### CLI options
+
+| Option | Description | Default |
+|---|---|---|
+| `<name>` or `--name <slug>` | Target folder and valid npm package slug (Cyrillic names are transliterated automatically) | Prompted |
+| `--brand "<Name>"` | Display brand name written to Header, Footer, `storeInfo.js`, `seoData.js`, and `index.html` | `<name>` |
+| `-c, --color <hex>` | Primary brand hex color (`#rgb` or `#rrggbb`) | `#a66e4a` |
+| `--pm <npm\|pnpm\|yarn\|bun>` | Package manager used to install dependencies | Auto-detected |
+| `--git` | Initialize a fresh Git repository in the generated folder | `false` |
+| `--no-install` | Skip running package installation | `false` |
+| `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
+
+The storefront copy, sample products, and delivery presets target Ukrainian online stores out of the box, with every string stored in plain, easy-to-edit files.
+
+## What's new in 1.1.0
+
+- **Lean zero-bloat dependency tree** — removed unused UI/OAuth packages (`@mui/material`, `@emotion/*`, `@react-oauth/google`, `prop-types`), shrinking `node_modules` by 50+ MB and speeding up scaffolding.
+- **Upgraded CLI wizard** — non-interactive flags, ANSI truecolor palette preview in the terminal, WCAG contrast calculation for text on primary surfaces, automatic Cyrillic-to-slug transliteration, brand-tinted SVG favicon, and clean `.gitignore` + `README.md` generation.
+- **Live search & richer catalog** — instant product search popover in the header, URL-synced `?q=` catalog search, removable active filter chips, and sorting by price, rating, discount, name, or newest.
+- **End-to-end order lifecycle** — `Checkout` now supports Ukrainian delivery presets (Nova Poshta, Ukrposhta, Courier, Store Pickup) with dynamic free-shipping calculation, persists placed orders via `OrdersProvider`, redirects to a dedicated `/order-success/:orderId` confirmation page, and syncs directly with `Profile` order history (including one-click reorder).
+- **Product variants, reviews & recently viewed** — variant selector pills (color, size, kit), quantity stepper, one-click buy, interactive customer review form persisted in `localStorage`, breadcrumbs, and a recently viewed products carousel.
+- **Toast notifications, demo OTP & API adapter** — clean `ToastProvider` replacing browser alerts, one-click demo OTP autofill banner in `SideAuthPanel`, lazy-loaded routes with skeletons, ESLint 9 flat config, and a plug-and-play `src/services/api.js` layer ready for `VITE_API_URL`.
 
 ## What you get
 
-- **8 routes** — home, catalogue, product, checkout, wishlist, contacts, profile and a 404 page (see the table below).
-- **A complete colour system** — primary scale 50–900, a complementary secondary scale, and neutrals tinted toward the brand.
-- **10 mock products** with categories, specifications, prices and ratings, plus categories, reviews and FAQ data.
-- **Authentication flow** — phone number + one-time code and Google OAuth, both mocked, held in a context.
-- **Cart and wishlist** — a side cart panel with quantity controls and promo codes; a wishlist persisted in `localStorage`.
-- **Mobile-first layout** with a 1620 px maximum width.
+- **9 routes** with route-level code splitting (`React.lazy` + `Skeleton` fallbacks).
+- **Complete color system** — primary scale `50–900`, complementary secondary scale `50–900`, brand-tinted neutrals `0–900`, WCAG-checked `$color-text-on-primary`, and `:root` CSS custom properties.
+- **10 sample products** with categories, variants, specifications, prices, discounts, and reviews.
+- **Cart & free-shipping bar** — animated side panel, variant-aware line items, live free-shipping progress bar, and promo codes (`SALE10`, `SAVE50`, `WELCOME`).
+- **Wishlist & authentication** — `localStorage`-persisted wishlist and a two-step phone OTP + Google sign-in flow with an optional demo OTP helper.
+- **Clean BEM SCSS architecture** — 170+ design tokens, zero inline styles, `prefers-reduced-motion` support, focus trapping, and keyboard navigation.
 
 ### Routes
 
-| Route | Page | What is on it |
+| Route | Page | Overview |
 |---|---|---|
-| `/` | Home | Hero banner, popular-products carousel, benefits |
-| `/catalog` | Catalog | Filters, sorting, pagination; filter state kept in the URL |
-| `/product/:id` | Product | Gallery with thumbnails, specifications, related products |
-| `/checkout` | Checkout | Contact details, delivery, payment |
-| `/wishlist` | Wishlist | Saved products |
-| `/contacts` | Contacts | Store details and map |
-| `/profile` | Profile | Customer profile |
-| `*` | 404 | Not found |
+| `/` | Home | Hero banner, popular products carousel, store benefits, recently viewed |
+| `/catalog` | Catalog | Search bar, active filter chips, category/price/stock filters, sorting, pagination (all synced to URL) |
+| `/product/:id` | Product | Breadcrumbs, swipe/keyboard gallery, variant & quantity selectors, 1-click buy, specs, interactive reviews, similar & recently viewed products |
+| `/checkout` | Checkout | Contact form, delivery method cards & dynamic shipping fee, payment options, order summary |
+| `/order-success/:orderId` | OrderSuccess | Order confirmation summary with delivery, payment, and line-item breakdown |
+| `/wishlist` | Wishlist | Saved products grid with confirmation modal |
+| `/contacts` | Contacts | Validated contact form, store contact details, social links, FAQ accordion |
+| `/profile` | Profile | Editable customer profile and live order history with one-click reorder |
+| `*` | NotFound | Custom 404 page |
 
 ## How the palette is generated
 
-The CLI converts the brand hex to HSL and derives three scales, then writes them into `src/styles/_variables.scss`:
+`cli/palette.js` converts the chosen hex color to HSL, computes three harmonious scales plus WCAG text contrast, and writes them into `src/styles/_variables.scss`:
 
-- **Primary** — ten steps from 50 to 900 that keep the brand hue and vary lightness and saturation; step 500 is the colour you typed.
-- **Secondary** — the same ten steps on the complementary hue (brand hue + 180°).
-- **Neutrals** — white plus ten greys that carry up to 8 % of the brand's saturation, so the greys sit comfortably next to the brand colour.
-
-```scss
-// Primary — the brand colour in 10 shades
-$brand-primary-50: #f6f5f4;
-$brand-primary-500: #a66e4a;   // ← your colour
-$brand-primary-900: #301f13;   // footer
-
-// Secondary — complementary, generated
-$brand-secondary-500: #4f81a1;
-
-// Neutrals — greys with a hint of the brand
-$neutral-0: #ffffff;
-$neutral-900: #1a1919;
-```
-
-To change colours after scaffolding, edit `_variables.scss` by hand.
+- **Primary (`$brand-primary-50` – `900`)** — ten steps preserving your brand hue across lightness and saturation; step `500` is your exact normalized hex color.
+- **Secondary (`$brand-secondary-50` – `900`)** — ten steps on the complementary hue (`hue + 180°`).
+- **Neutrals (`$neutral-0` – `900`)** — pure white plus ten greys carrying a subtle hint (up to `8%`) of the brand's saturation.
+- **Contrast (`$color-text-on-primary`)** — automatically picks crisp white or dark neutral text based on WCAG relative luminance so bright brand colors remain readable.
 
 ## Tech stack
 
-| | |
+| Layer | Technology |
 |---|---|
-| React | 19 |
-| Vite | 7 |
-| MUI | 7 |
-| Styling | SCSS with 170+ design tokens |
-| Icons | Lucide React |
+| UI | React 19 |
+| Bundler | Vite 7 |
 | Routing | React Router 7 |
+| Styling | SCSS design tokens + CSS custom properties |
+| Icons | Lucide React |
+| Linting | ESLint 9 (flat config, included in generated apps) |
 
-## Project structure of a generated app
+## Generated project structure
 
-```
+```text
 my-shop/
 ├── public/
+│   ├── favicon.svg              # auto-tinted to your brand color
 │   ├── image-placeholder.png
 │   └── image-placeholder-2.png
 ├── src/
 │   ├── components/
-│   │   ├── Carousel/           # drag and touch carousel
-│   │   ├── Cart/               # side cart panel
-│   │   ├── CatalogFilters/     # catalogue filters
-│   │   ├── ConfirmModal/       # confirmation dialog
-│   │   ├── CustomSelect/       # custom dropdown
-│   │   ├── ErrorBoundary/      # error boundary
-│   │   ├── FAQ/                # FAQ accordion
-│   │   ├── LegalModal/         # legal texts
-│   │   ├── ProductCard/        # product card
-│   │   ├── ProductGallery/     # gallery with thumbnails
-│   │   ├── SideAuthPanel/      # sign-in panel
-│   │   ├── Skeleton/           # loading skeletons
-│   │   └── WishlistButton/     # wishlist toggle
-│   ├── contexts/
-│   │   ├── auth/               # authentication context
-│   │   ├── cart/               # cart context
-│   │   └── wishlist/           # wishlist context
-│   ├── data/
-│   │   ├── products.json       # 10 mock products
-│   │   ├── categories.json     # categories
-│   │   ├── faqData.js          # questions and answers
-│   │   └── reviews.json        # reviews
-│   ├── hooks/                  # useAuth, useCart, useWishlist and others
-│   ├── layout/                 # Header, Footer, Layout
-│   ├── pages/                  # Home, Catalog, Product, Checkout, ...
-│   ├── styles/
-│   │   ├── _variables.scss     # every design token
-│   │   ├── main.scss           # global styles
-│   │   ├── layout/             # layout styles
-│   │   └── pages/              # page styles
-│   └── utils/
-│       ├── seoData.js          # SEO metadata
-│       └── storeInfo.js        # store contact details
+│   │   ├── Carousel/            # drag & touch product carousel
+│   │   ├── Cart/                # side cart panel & free-shipping bar
+│   │   ├── CatalogFilters/      # filter drawer & price range inputs
+│   │   ├── ConfirmModal/        # accessible confirmation dialog
+│   │   ├── CustomSelect/        # custom dropdown select
+│   │   ├── ErrorBoundary/       # UI error boundary
+│   │   ├── FAQ/                 # accordion component
+│   │   ├── LegalModal/          # terms & privacy modal
+│   │   ├── ProductCard/         # catalog product card
+│   │   ├── ProductGallery/      # swipe & keyboard gallery
+│   │   ├── SideAuthPanel/       # phone OTP & Google sign-in drawer
+│   │   ├── Skeleton/            # route & card loading skeletons
+│   │   └── WishlistButton/      # wishlist heart toggle
+│   ├── contexts/                # Auth, Cart, Orders, Toast, Wishlist providers
+│   ├── data/                    # products.json, categories.json, reviews.json, faqData.js
+│   ├── hooks/                   # useAuth, useCart, useOrders, useToast, useWishlist, usePageMeta, ...
+│   ├── layout/                  # Header (with live search), Footer, Layout
+│   ├── pages/                   # Home, Catalog, Product, Checkout, OrderSuccess, Wishlist, Contacts, Profile, NotFound
+│   ├── services/
+│   │   └── api.js               # local JSON + localStorage adapter with optional VITE_API_URL support
+│   ├── styles/                  # _variables.scss, main.scss, layout & page SCSS
+│   └── utils/                   # storeInfo.js, seoData.js, ScrollToTop.jsx
+├── .env.example
+├── .gitignore
+├── eslint.config.js
+├── index.html
 ├── package.json
 └── vite.config.js
 ```
 
-## Customising the generated app
+## Customizing a generated store
 
-**Store details** — `src/utils/storeInfo.js`:
+- **Store name, phones, schedule & socials:** `src/utils/storeInfo.js`
+- **SEO titles & base URL:** `src/utils/seoData.js`
+- **Products & variants:** `src/data/products.json` (add an optional `variants: [{ name, options }]` array to any product)
+- **External backend API:** set `VITE_API_URL` in `.env` (see `.env.example`), plus `VITE_FREE_SHIPPING_THRESHOLD` and `VITE_DEMO_AUTH`
+- **Palette & design tokens:** `src/styles/_variables.scss`
 
-```js
-export const STORE_INFO = {
-  name: "My Shop",
-  phones: ["+380501234567"],
-  email: "info@myshop.com.ua",
-  address: "Kyiv, 1 Example Street",
-  schedule: "Mon–Fri 9:00–18:00, Sat 10:00–16:00",
-  social: {
-    telegram: "https://t.me/myshop",
-    instagram: "https://instagram.com/myshop",
-    facebook: "https://facebook.com/myshop",
-  },
-};
-```
-
-**SEO** — `src/utils/seoData.js`:
-
-```js
-export const SITE_NAME = "My Shop";
-export const BASE_URL = "https://myshop.com.ua";
-```
-
-**Products** — `src/data/products.json`:
-
-```json
-{
-  "id": 1,
-  "name": "Premium product",
-  "price": 2400,
-  "oldPrice": 3000,
-  "category": ["popular", "sale"],
-  "image": "/image-placeholder.png",
-  "characteristics": [
-    { "key": "Material", "value": "Natural" }
-  ],
-  "inStock": true,
-  "rating": 4.8
-}
-```
-
-**Categories** — `src/data/categories.json`:
-
-```json
-[
-  { "id": "all", "name": "All products" },
-  { "id": "popular", "name": "Popular" },
-  { "id": "new", "name": "New" },
-  { "id": "sale", "name": "Sale" }
-]
-```
-
-## Features in detail
-
-**Cart** — animated side panel, quantity controls, promo codes `SALE10`, `SAVE50` and `WELCOME`.
-
-**Authentication** — phone number with a one-time code (two steps) and Google OAuth, both mocked; state lives in a context.
-
-**Catalogue** — filter by category and price, sort by price, rating or newest, paginate, and keep the filters in the URL.
-
-**Product gallery** — thumbnails, arrow-key navigation, swipe on touch screens.
-
-**Wishlist** — a heart button on every card, persisted in `localStorage`.
-
-## Scripts in a generated app
-
-| Script | What it does |
-|---|---|
-| `npm run dev` | Vite dev server |
-| `npm run build` | Production build |
-| `npm run preview` | Serve the production build |
-| `npm run lint` | ESLint |
-
-## Working on the template itself
-
-This repository *is* the template: `cli/create.js` copies it into a new folder, skipping `cli/`, `docs/` and build output, then rewrites `package.json`, the SEO data and the palette.
+## Working on the template repository
 
 ```bash
 git clone https://github.com/Greenfield-Taster/LaunchKit-Shop.git
 cd LaunchKit-Shop
 npm install
-npm run dev          # run the template as an app
-npm run create       # exercise the wizard locally
+npm run dev      # run the storefront locally
+npm run lint     # check code quality with ESLint 9
+npm test         # run Vitest unit & CLI scaffolding smoke tests
+npm run build    # verify production bundle
+npm run create   # test the interactive CLI wizard locally
 ```
 
 ## Requirements
 
 - Node.js 18 or newer
-- npm 9 or newer
+- npm 9 or newer (or pnpm / yarn / bun)
 
 ## License
 

@@ -1,0 +1,129 @@
+import { describe, it, expect, afterEach } from "vitest";
+import { mkdtemp, rm, readFile } from "fs/promises";
+import { existsSync } from "fs";
+import { tmpdir } from "os";
+import { join } from "path";
+import {
+  isValidHex,
+  normalizeHex,
+  generatePalette,
+  toPackageSlug,
+  parseCliArgs,
+} from "../cli/palette.js";
+import { scaffoldShop } from "../cli/create.js";
+import { PROMO_CODES, buildCartKey } from "../src/contexts/cart/CartProvider.jsx";
+
+describe("LaunchKit-Shop palette & CLI helpers", () => {
+  it("validates and normalizes 3-digit and 6-digit hex colors", () => {
+    expect(isValidHex("#a66e4a")).toBe(true);
+    expect(isValidHex("f60")).toBe(true);
+    expect(isValidHex("#12345")).toBe(false);
+    expect(normalizeHex("F60")).toBe("#ff6600");
+    expect(normalizeHex("#2563EB")).toBe("#2563eb");
+  });
+
+  it("generates full scales and WCAG-compliant text contrast", () => {
+    const darkPalette = generatePalette("#2563eb");
+    expect(darkPalette.primary[500]).toBe("#2563eb");
+    expect(darkPalette.onPrimary).toBe("#ffffff");
+
+    const brightPalette = generatePalette("#facc15");
+    expect(brightPalette.primary[500]).toBe("#facc15");
+    expect(brightPalette.onPrimary).not.toBe("#ffffff");
+  });
+
+  it("transliterates Ukrainian and spaces into valid npm package slugs", () => {
+    expect(toPackageSlug("Кава Дім")).toBe("kava-dim");
+    expect(toPackageSlug("My Cool Shop!")).toBe("my-cool-shop");
+  });
+
+  it("parses CLI flags accurately", () => {
+    const parsed = parseCliArgs([
+      "demo-shop",
+      "--brand",
+      "Демо Магазин",
+      "--color",
+      "#10b981",
+      "--no-install",
+      "--git",
+      "-y",
+    ]);
+    expect(parsed).toMatchObject({
+      name: "demo-shop",
+      brand: "Демо Магазин",
+      color: "#10b981",
+      install: false,
+      git: true,
+      yes: true,
+    });
+  });
+
+  it("exposes WELCOME, SALE10, SAVE50 promo codes and variant cart keys", () => {
+    expect(PROMO_CODES.WELCOME).toEqual({ discount: 15, type: "percentage" });
+    expect(PROMO_CODES.SALE10).toEqual({ discount: 10, type: "percentage" });
+    expect(PROMO_CODES.SAVE50).toEqual({ discount: 50, type: "fixed" });
+    expect(buildCartKey(1, "Колір: Графіт")).toBe("1::Колір: Графіт");
+    expect(buildCartKey(1)).toBe("1");
+  });
+});
+
+describe("LaunchKit-Shop scaffoldShop smoke test", () => {
+  let tempRoot = "";
+
+  afterEach(async () => {
+    if (tempRoot && existsSync(tempRoot)) {
+      await rm(tempRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("scaffolds a clean, branded storefront project without template artifacts", async () => {
+    tempRoot = await mkdtemp(join(tmpdir(), "lk-shop-test-"));
+
+    const result = await scaffoldShop({
+      rawName: "Кава Дім",
+      brandColor: "#2563eb",
+      cwd: tempRoot,
+      install: false,
+      silent: true,
+    });
+
+    expect(result.packageSlug).toBe("kava-dim");
+    expect(existsSync(join(result.projectDir, ".gitignore"))).toBe(true);
+    expect(existsSync(join(result.projectDir, ".github"))).toBe(false);
+    expect(existsSync(join(result.projectDir, "cli"))).toBe(false);
+    expect(existsSync(join(result.projectDir, "tests"))).toBe(false);
+    expect(existsSync(join(result.projectDir, "package-lock.json"))).toBe(false);
+
+    const pkg = JSON.parse(
+      await readFile(join(result.projectDir, "package.json"), "utf-8"),
+    );
+    expect(pkg.name).toBe("kava-dim");
+    expect(pkg.dependencies["@mui/material"]).toBeUndefined();
+    expect(pkg.devDependencies.eslint).toBeDefined();
+    expect(pkg.devDependencies.vitest).toBeUndefined();
+
+    const storeInfo = await readFile(
+      join(result.projectDir, "src/utils/storeInfo.js"),
+      "utf-8",
+    );
+    expect(storeInfo).toContain('name: "Кава Дім"');
+
+    const seoData = await readFile(
+      join(result.projectDir, "src/utils/seoData.js"),
+      "utf-8",
+    );
+    expect(seoData).toContain('export const SITE_NAME = "Кава Дім";');
+
+    const vars = await readFile(
+      join(result.projectDir, "src/styles/_variables.scss"),
+      "utf-8",
+    );
+    expect(vars).toContain("$brand-primary-500: #2563eb;");
+
+    const favicon = await readFile(
+      join(result.projectDir, "public/favicon.svg"),
+      "utf-8",
+    );
+    expect(favicon).toContain('fill="#2563eb"');
+  });
+});
