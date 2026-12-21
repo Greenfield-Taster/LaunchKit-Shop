@@ -14,8 +14,10 @@ const CatalogFilters = ({
     { value: "default", label: "За замовчуванням" },
     { value: "price-asc", label: "Спочатку дешевші" },
     { value: "price-desc", label: "Спочатку дорожчі" },
-    { value: "name-asc", label: "За назвою (А-Я)" },
-    { value: "name-desc", label: "За назвою (Я-А)" },
+    { value: "rating", label: "За рейтингом" },
+    { value: "discount", label: "За знижкою" },
+    { value: "name", label: "За назвою" },
+    { value: "newest", label: "Спочатку нові" },
   ],
 }) => {
   const MAX_PRICE = dynamicMaxPrice || 50000;
@@ -30,7 +32,7 @@ const CatalogFilters = ({
     setDraft(params);
     const range = params.price ? params.price.split("-").map(Number) : [0, MAX_PRICE];
     setPriceInputs({ min: String(range[0]), max: String(range[1]) });
-  }, [params]);
+  }, [params, MAX_PRICE]);
 
   useEffect(() => {
     if (!dynamicMaxPrice) return;
@@ -44,7 +46,7 @@ const CatalogFilters = ({
       const clampedMax = Math.min(max, MAX_PRICE);
       return { ...prev, max: String(clampedMax) };
     });
-  }, [dynamicMaxPrice]);
+  }, [dynamicMaxPrice, MAX_PRICE]);
 
   const handleCategoryToggle = (value) => {
     setDraft((prev) => {

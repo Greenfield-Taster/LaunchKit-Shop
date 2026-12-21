@@ -1,9 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ShoppingCart, Menu, X, User, Heart } from "lucide-react";
+import { ShoppingCart, Menu, X, User, Heart, Search } from "lucide-react";
 import { useCart } from "../hooks/useCart";
 import { useAuth } from "../hooks/useAuth";
 import { useWishlist } from "../hooks/useWishlist";
+import { STORE_INFO } from "../utils/storeInfo";
+import { getProductsSync } from "../services/api";
 import CartSidePanel from "../components/Cart/CartSidePanel";
 import SideAuthPanel from "../components/SideAuthPanel/SideAuthPanel";
 import "../styles/layout/_header.scss";
@@ -12,21 +14,38 @@ const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isAuthPanelOpen, setIsAuthPanelOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
   const mobileMenuRef = useRef(null);
   const mobileMenuButtonRef = useRef(null);
+  const searchRef = useRef(null);
+  const searchInputRef = useRef(null);
 
   const { totals } = useCart();
-  const { user, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { wishlist } = useWishlist();
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isActiveLink = (path) => {
-    return location.pathname === path;
-  };
+  const products = useMemo(() => getProductsSync(), []);
+
+  const searchSuggestions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return products
+      .filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description?.toLowerCase().includes(q),
+      )
+      .slice(0, 5);
+  }, [products, searchQuery]);
+
+  const isActiveLink = (path) => location.pathname === path;
 
   const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
+    setIsMobileMenuOpen((prev) => !prev);
   };
 
   const handleCartClick = (e) => {
@@ -42,49 +61,70 @@ const Header = () => {
     }
   };
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    setIsSearchOpen(false);
+    if (q) {
+      navigate(`/catalog?q=${encodeURIComponent(q)}`);
+    } else {
+      navigate("/catalog");
+    }
+  };
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      setTimeout(() => searchInputRef.current?.focus(), 40);
+    }
+  }, [isSearchOpen]);
+
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (
         isMobileMenuOpen &&
         mobileMenuRef.current &&
         !mobileMenuRef.current.contains(event.target) &&
-        !mobileMenuButtonRef.current.contains(event.target)
+        !mobileMenuButtonRef.current?.contains(event.target)
       ) {
         setIsMobileMenuOpen(false);
       }
+
+      if (
+        isSearchOpen &&
+        searchRef.current &&
+        !searchRef.current.contains(event.target)
+      ) {
+        setIsSearchOpen(false);
+      }
     };
 
-    const handleScroll = () => {
-      if (isMobileMenuOpen) {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsSearchOpen(false);
         setIsMobileMenuOpen(false);
       }
     };
 
-    if (isMobileMenuOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      window.addEventListener("scroll", handleScroll);
-    }
-
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isMobileMenuOpen]);
+  }, [isMobileMenuOpen, isSearchOpen]);
 
   return (
     <>
       <header className="header">
         <div className="header__container">
           <Link to="/" className="header__logo">
-            MY SHOP
+            {STORE_INFO.name}
           </Link>
 
           <nav className="header__nav">
             <Link
               to="/"
-              className={`header__nav-link ${
-                isActiveLink("/") ? "active" : ""
-              }`}
+              className={`header__nav-link ${isActiveLink("/") ? "active" : ""}`}
             >
               Головна
             </Link>
@@ -107,6 +147,89 @@ const Header = () => {
           </nav>
 
           <div className="header__actions">
+            <div className="header__search-wrapper" ref={searchRef}>
+              <button
+                type="button"
+                className="header__cart"
+                onClick={() => setIsSearchOpen((prev) => !prev)}
+                aria-label="Пошук товарів"
+                aria-expanded={isSearchOpen}
+              >
+                <Search size={20} />
+              </button>
+
+              {isSearchOpen && (
+                <div className="header__search-popover">
+                  <form
+                    onSubmit={handleSearchSubmit}
+                    className="header__search-form"
+                  >
+                    <Search size={16} className="header__search-icon" />
+                    <input
+                      ref={searchInputRef}
+                      type="search"
+                      className="header__search-input"
+                      placeholder="Пошук товарів..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        className="header__search-clear"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Очистити пошук"
+                      >
+                        <X size={14} />
+                      </button>
+                    )}
+                  </form>
+
+                  {searchQuery.trim() && (
+                    <div className="header__search-results">
+                      {searchSuggestions.length > 0 ? (
+                        <>
+                          {searchSuggestions.map((product) => (
+                            <Link
+                              key={product.id}
+                              to={`/product/${product.id}`}
+                              className="header__search-item"
+                              onClick={() => setIsSearchOpen(false)}
+                            >
+                              <img
+                                src={product.image}
+                                alt={product.name}
+                                className="header__search-thumb"
+                              />
+                              <div className="header__search-meta">
+                                <span className="header__search-name">
+                                  {product.name}
+                                </span>
+                                <span className="header__search-price">
+                                  {product.price.toLocaleString("uk-UA")} ₴
+                                </span>
+                              </div>
+                            </Link>
+                          ))}
+                          <button
+                            type="button"
+                            className="header__search-all"
+                            onClick={handleSearchSubmit}
+                          >
+                            Показати всі результати
+                          </button>
+                        </>
+                      ) : (
+                        <p className="header__search-empty">
+                          Нічого не знайдено за запитом «{searchQuery}»
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             <Link
               to="/wishlist"
               className="header__wishlist"
@@ -114,7 +237,9 @@ const Header = () => {
             >
               <Heart size={20} />
               {wishlist.length > 0 && (
-                <span className="header__wishlist__badge">{wishlist.length}</span>
+                <span className="header__wishlist__badge">
+                  {wishlist.length}
+                </span>
               )}
             </Link>
 
@@ -136,7 +261,7 @@ const Header = () => {
                 title={isAuthenticated ? "Профіль" : "Увійти"}
               >
                 <User size={16} />
-                {!isAuthenticated && "Вхід"}
+                {isAuthenticated ? "Профіль" : "Вхід"}
               </button>
             </div>
 
@@ -157,9 +282,7 @@ const Header = () => {
             <nav className="header__mobile-nav">
               <Link
                 to="/"
-                className={`header__nav-link ${
-                  isActiveLink("/") ? "active" : ""
-                }`}
+                className={`header__nav-link ${isActiveLink("/") ? "active" : ""}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Головна
@@ -182,13 +305,7 @@ const Header = () => {
               >
                 Контакти
               </Link>
-              <div
-                style={{
-                  borderTop: "1px solid #e5e5e5",
-                  paddingTop: "1rem",
-                  marginTop: "1rem",
-                }}
-              >
+              <div className="header__mobile-divider">
                 <button
                   className="header__nav-link"
                   onClick={() => {
@@ -197,7 +314,7 @@ const Header = () => {
                   }}
                 >
                   <User size={16} />
-                  {!isAuthenticated && "Вхід"}
+                  {isAuthenticated ? "Мій профіль" : "Вхід"}
                 </button>
               </div>
             </nav>

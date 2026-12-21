@@ -8,10 +8,14 @@
     "category": ["popular", "sale"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
+    "variants": [
+      { "name": "Колір", "options": ["Графіт", "Пісочний", "Молочний"] },
+      { "name": "Розмір", "options": ["S", "M", "L"] }
+    ],
     "characteristics": [
       { "key": "Матеріал", "value": "Натуральний" },
       { "key": "Вага", "value": "1.2 кг" },
-      { "key": "Колір", "value": "Сірий" },
+      { "key": "Колір", "value": "Графіт / Пісочний / Молочний" },
       { "key": "Виробник", "value": "Україна" }
     ],
     "inStock": true,
@@ -26,6 +30,9 @@
     "category": ["popular"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
+    "variants": [
+      { "name": "Розмір", "options": ["Стандарт", "Максі"] }
+    ],
     "characteristics": [
       { "key": "Матеріал", "value": "Комбінований" },
       { "key": "Вага", "value": "0.8 кг" },
@@ -62,6 +69,9 @@
     "category": ["sale"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png", "/image-placeholder-2.png"],
+    "variants": [
+      { "name": "Колір", "options": ["Чорний онікс", "Бронза"] }
+    ],
     "characteristics": [
       { "key": "Матеріал", "value": "Преміальний" },
       { "key": "Вага", "value": "2.1 кг" },
@@ -81,6 +91,9 @@
     "category": ["new"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
+    "variants": [
+      { "name": "Колір", "options": ["Синій", "Сріблястий", "Графіт"] }
+    ],
     "characteristics": [
       { "key": "Матеріал", "value": "Композитний" },
       { "key": "Вага", "value": "1.5 кг" },
@@ -135,6 +148,9 @@
     "category": ["popular"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png", "/image-placeholder-2.png"],
+    "variants": [
+      { "name": "Комплектація", "options": ["Базова", "Pro Kit"] }
+    ],
     "characteristics": [
       { "key": "Матеріал", "value": "Посилений" },
       { "key": "Вага", "value": "1.8 кг" },

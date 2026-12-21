@@ -1,18 +1,30 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal, Search, X } from "lucide-react";
 import ProductCard from "../components/ProductCard/ProductCard";
 import CatalogFilters from "../components/CatalogFilters/CatalogFilters";
 import CustomSelect from "../components/CustomSelect/CustomSelect";
 import usePageMeta from "../hooks/usePageMeta";
 import useScrollLock from "../hooks/useScrollLock";
 import { SEO } from "../utils/seoData";
-import products from "../data/products.json";
-import categories from "../data/categories.json";
+import { getProductsSync, getCategoriesSync } from "../services/api";
 import "../styles/pages/_catalog.scss";
+
+const SORT_OPTIONS = [
+  { value: "default", label: "За замовчуванням" },
+  { value: "price-asc", label: "Спочатку дешевші" },
+  { value: "price-desc", label: "Спочатку дорожчі" },
+  { value: "rating", label: "За рейтингом" },
+  { value: "discount", label: "За знижкою" },
+  { value: "name", label: "За назвою" },
+  { value: "newest", label: "Спочатку нові" },
+];
 
 const Catalog = () => {
   usePageMeta(SEO.catalog);
+
+  const products = useMemo(() => getProductsSync(), []);
+  const categories = useMemo(() => getCategoriesSync(), []);
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -20,49 +32,82 @@ const Catalog = () => {
   useScrollLock(filtersOpen);
 
   const maxPrice = useMemo(
-    () => Math.max(...products.map((p) => p.price)),
-    [],
+    () => Math.max(...products.map((p) => p.price), 1000),
+    [products],
   );
 
   const parseParams = useCallback(() => {
     return {
-      categories: searchParams.get("categories")?.split(",").filter(Boolean) || [],
+      q: searchParams.get("q") || "",
+      categories:
+        searchParams.get("categories")?.split(",").filter(Boolean) || [],
       price: searchParams.get("price") || `0-${maxPrice}`,
       sort: searchParams.get("sort") || "default",
       inStock: searchParams.get("inStock") === "true",
-      page: parseInt(searchParams.get("page")) || 1,
+      page: Math.max(1, parseInt(searchParams.get("page")) || 1),
       limit: parseInt(searchParams.get("limit")) || 12,
     };
   }, [searchParams, maxPrice]);
 
   const params = parseParams();
+  const [searchDraft, setSearchDraft] = useState(params.q);
+
+  useEffect(() => {
+    setSearchDraft(params.q);
+  }, [params.q]);
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
 
-    // Filter by categories
-    if (params.categories.length > 0) {
-      result = result.filter((p) =>
-        params.categories.some((cat) => p.category.includes(cat)),
+    if (params.q.trim()) {
+      const q = params.q.trim().toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description?.toLowerCase().includes(q) ||
+          p.characteristics?.some(
+            (c) =>
+              c.key.toLowerCase().includes(q) ||
+              c.value.toLowerCase().includes(q),
+          ),
       );
     }
 
-    // Filter by price range
-    const [minPrice, maxP] = params.price.split("-").map(Number);
-    result = result.filter((p) => p.price >= minPrice && p.price <= maxP);
+    if (params.categories.length > 0) {
+      result = result.filter((p) => {
+        const pCats = Array.isArray(p.category) ? p.category : [p.category];
+        return params.categories.some((cat) => pCats.includes(cat));
+      });
+    }
 
-    // Filter by inStock
+    const [minPrice, maxP] = params.price.split("-").map(Number);
+    result = result.filter(
+      (p) =>
+        p.price >= (Number.isFinite(minPrice) ? minPrice : 0) &&
+        p.price <= (Number.isFinite(maxP) ? maxP : maxPrice),
+    );
+
     if (params.inStock) {
       result = result.filter((p) => p.inStock);
     }
 
-    // Sort
+    const getDiscountPct = (p) =>
+      p.oldPrice && p.oldPrice > p.price
+        ? ((p.oldPrice - p.price) / p.oldPrice) * 100
+        : 0;
+
     switch (params.sort) {
       case "price-asc":
         result.sort((a, b) => a.price - b.price);
         break;
       case "price-desc":
         result.sort((a, b) => b.price - a.price);
+        break;
+      case "rating":
+        result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        break;
+      case "discount":
+        result.sort((a, b) => getDiscountPct(b) - getDiscountPct(a));
         break;
       case "name":
         result.sort((a, b) => a.name.localeCompare(b.name, "uk"));
@@ -75,12 +120,16 @@ const Catalog = () => {
     }
 
     return result;
-  }, [params]);
+  }, [products, params, maxPrice]);
 
-  const totalPages = Math.ceil(filteredProducts.length / params.limit);
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / params.limit),
+  );
+  const currentPage = Math.min(params.page, totalPages);
   const paginatedProducts = filteredProducts.slice(
-    (params.page - 1) * params.limit,
-    params.page * params.limit,
+    (currentPage - 1) * params.limit,
+    currentPage * params.limit,
   );
 
   const updateURL = (newParams) => {
@@ -89,29 +138,35 @@ const Catalog = () => {
     Object.entries(newParams).forEach(([key, value]) => {
       if (value === null || value === undefined || value === "") return;
 
-      if (Array.isArray(value) && value.length > 0) {
-        query.set(key, value.join(","));
+      if (Array.isArray(value)) {
+        if (value.length > 0) query.set(key, value.join(","));
       } else if (
-        (key === "price" && (value === `0-${maxPrice}`)) ||
+        (key === "price" && value === `0-${maxPrice}`) ||
         (key === "sort" && value === "default") ||
         (key === "inStock" && value === false) ||
         (key === "page" && value === 1) ||
         (key === "limit" && value === 12)
       ) {
-        // Skip default values
-      } else if (!Array.isArray(value)) {
-        query.set(key, value);
+        return;
+      } else {
+        query.set(key, String(value));
       }
     });
 
     setSearchParams(query);
   };
 
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    updateURL({ ...params, q: searchDraft.trim(), page: 1 });
+  };
+
   const handleApplyFilters = (newFilters) => {
-    updateURL({ ...newFilters, page: 1 });
+    updateURL({ ...params, ...newFilters, page: 1 });
   };
 
   const handleClearAll = () => {
+    setSearchDraft("");
     setSearchParams({});
   };
 
@@ -120,17 +175,25 @@ const Catalog = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const sortOptions = [
-    { value: "default", label: "За замовчуванням" },
-    { value: "price-asc", label: "Спочатку дешевші" },
-    { value: "price-desc", label: "Спочатку дорожчі" },
-    { value: "name", label: "За назвою" },
-    { value: "newest", label: "Спочатку нові" },
-  ];
+  const filterCategories = useMemo(
+    () =>
+      categories
+        .filter((c) => c.id !== "all")
+        .map((c) => ({ value: c.id, label: c.name })),
+    [categories],
+  );
 
-  const filterCategories = categories
-    .filter((c) => c.id !== "all")
-    .map((c) => ({ value: c.id, label: c.name }));
+  const categoryLabelMap = useMemo(
+    () =>
+      Object.fromEntries(filterCategories.map((c) => [c.value, c.label])),
+    [filterCategories],
+  );
+
+  const hasActiveChips =
+    params.q ||
+    params.categories.length > 0 ||
+    params.inStock ||
+    params.price !== `0-${maxPrice}`;
 
   return (
     <div className="catalog">
@@ -139,6 +202,31 @@ const Catalog = () => {
           <div className="catalog__title-wrapper">
             <h1 className="catalog__title">Каталог товарів</h1>
           </div>
+
+          <form onSubmit={handleSearchSubmit} className="catalog__search-bar">
+            <Search size={18} className="catalog__search-bar-icon" />
+            <input
+              type="search"
+              value={searchDraft}
+              onChange={(e) => setSearchDraft(e.target.value)}
+              placeholder="Пошук за назвою або характеристиками..."
+              className="catalog__search-bar-input"
+            />
+            {searchDraft && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchDraft("");
+                  updateURL({ ...params, q: "", page: 1 });
+                }}
+                aria-label="Очистити пошук"
+                className="catalog__search-bar-clear"
+              >
+                <X size={16} />
+              </button>
+            )}
+          </form>
+
           <div className="catalog__controls">
             <div className="catalog__sort">
               <span className="catalog__sort-label">Сортувати:</span>
@@ -147,7 +235,7 @@ const Catalog = () => {
                 onChange={(value) =>
                   updateURL({ ...params, sort: value, page: 1 })
                 }
-                options={sortOptions}
+                options={SORT_OPTIONS}
               />
             </div>
             <p className="catalog__count">
@@ -155,6 +243,65 @@ const Catalog = () => {
             </p>
           </div>
         </div>
+
+        {hasActiveChips && (
+          <div className="catalog__active-chips">
+            {params.q && (
+              <button
+                type="button"
+                className="catalog__chip"
+                onClick={() => updateURL({ ...params, q: "", page: 1 })}
+              >
+                Пошук: «{params.q}» <X size={14} />
+              </button>
+            )}
+            {params.categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className="catalog__chip"
+                onClick={() =>
+                  updateURL({
+                    ...params,
+                    categories: params.categories.filter((c) => c !== cat),
+                    page: 1,
+                  })
+                }
+              >
+                {categoryLabelMap[cat] || cat} <X size={14} />
+              </button>
+            ))}
+            {params.inStock && (
+              <button
+                type="button"
+                className="catalog__chip"
+                onClick={() =>
+                  updateURL({ ...params, inStock: false, page: 1 })
+                }
+              >
+                В наявності <X size={14} />
+              </button>
+            )}
+            {params.price !== `0-${maxPrice}` && (
+              <button
+                type="button"
+                className="catalog__chip"
+                onClick={() =>
+                  updateURL({ ...params, price: `0-${maxPrice}`, page: 1 })
+                }
+              >
+                Ціна: {params.price} ₴ <X size={14} />
+              </button>
+            )}
+            <button
+              type="button"
+              className="catalog__chip catalog__chip--reset"
+              onClick={handleClearAll}
+            >
+              Скинути все
+            </button>
+          </div>
+        )}
 
         <div className="catalog__content">
           <aside
@@ -165,13 +312,13 @@ const Catalog = () => {
             <div
               className="catalog__filters-overlay"
               onClick={() => setFiltersOpen(false)}
-            ></div>
+            />
             <div className="catalog__filters-panel">
               <CatalogFilters
                 params={params}
                 maxPrice={maxPrice}
                 categories={filterCategories}
-                sortOptions={sortOptions}
+                sortOptions={SORT_OPTIONS}
                 onApply={(filters) => {
                   handleApplyFilters(filters);
                   setFiltersOpen(false);
@@ -195,8 +342,8 @@ const Catalog = () => {
                   <div className="catalog__pagination">
                     <button
                       className="pagination__button"
-                      onClick={() => handlePageChange(params.page - 1)}
-                      disabled={params.page === 1}
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage === 1}
                     >
                       &lsaquo;
                     </button>
@@ -206,14 +353,14 @@ const Catalog = () => {
                       if (
                         pageNum === 1 ||
                         pageNum === totalPages ||
-                        (pageNum >= params.page - 1 &&
-                          pageNum <= params.page + 1)
+                        (pageNum >= currentPage - 1 &&
+                          pageNum <= currentPage + 1)
                       ) {
                         return (
                           <button
                             key={pageNum}
                             className={`pagination__button ${
-                              params.page === pageNum
+                              currentPage === pageNum
                                 ? "pagination__button--active"
                                 : ""
                             }`}
@@ -223,8 +370,8 @@ const Catalog = () => {
                           </button>
                         );
                       } else if (
-                        pageNum === params.page - 2 ||
-                        pageNum === params.page + 2
+                        pageNum === currentPage - 2 ||
+                        pageNum === currentPage + 2
                       ) {
                         return (
                           <span key={pageNum} className="pagination__dots">
@@ -237,8 +384,8 @@ const Catalog = () => {
 
                     <button
                       className="pagination__button"
-                      onClick={() => handlePageChange(params.page + 1)}
-                      disabled={params.page === totalPages}
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage === totalPages}
                     >
                       &rsaquo;
                     </button>
@@ -248,7 +395,7 @@ const Catalog = () => {
             ) : (
               <div className="catalog__empty">
                 <h2>Товари не знайдено</h2>
-                <p>Спробуйте змінити параметри фільтрації</p>
+                <p>Спробуйте змінити пошуковий запит або параметри фільтрації</p>
                 <button
                   onClick={handleClearAll}
                   className="catalog__empty-button"

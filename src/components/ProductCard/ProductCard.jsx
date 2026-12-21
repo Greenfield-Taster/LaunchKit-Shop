@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
 import { useState, useCallback } from "react";
 import { useCart } from "../../hooks/useCart";
+import { useToast } from "../../hooks/useToast";
 import WishlistButton from "../WishlistButton/WishlistButton";
 import "./ProductCard.scss";
 
 const ProductCard = ({ product }) => {
   const { id, name, price, oldPrice, image, inStock = true } = product;
   const { addItem } = useCart();
+  const toast = useToast();
   const [isAdded, setIsAdded] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
 
@@ -32,6 +34,7 @@ const ProductCard = ({ product }) => {
       qty: 1,
     });
 
+    toast?.success(`«${name}» додано в кошик`);
     setIsAdded(true);
 
     setTimeout(() => {
