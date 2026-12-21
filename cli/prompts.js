@@ -98,6 +98,155 @@ export function promptText(question, defaultVal = "") {
   });
 }
 
+export function promptSecret(question) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    return Promise.resolve("");
+  }
+
+  return new Promise((res) => {
+    let secret = "";
+    const prefix = `  \x1b[36m◆\x1b[0m  ${question}: `;
+
+    const redraw = () => {
+      const masked = "•".repeat(Math.min(secret.length, 32));
+      process.stdout.write(`\r\x1b[2K${prefix}${masked}`);
+    };
+
+    const cleanup = () => {
+      process.stdin.removeListener("data", onData);
+      if (process.stdin.isTTY) {
+        process.stdin.setRawMode(false);
+      }
+      process.stdin.pause();
+    };
+
+    const onData = (buf) => {
+      const str = buf.toString("utf8");
+      for (const ch of str) {
+        const code = ch.charCodeAt(0);
+        if (code === 3) {
+          cleanup();
+          console.log("\n  │");
+          console.log("  \x1b[31m└  Setup cancelled.\x1b[0m\n");
+          process.exit(130);
+        } else if (ch === "\r" || ch === "\n") {
+          cleanup();
+          const summary = secret ? "••••••••" : "Skipped";
+          process.stdout.write(
+            `\r\x1b[2K  \x1b[32m◇\x1b[0m  ${question}: \x1b[2m${summary}\x1b[0m\n`
+          );
+          res(secret.trim());
+          return;
+        } else if (code === 127 || code === 8) {
+          secret = secret.slice(0, -1);
+        } else if (code >= 32) {
+          secret += ch;
+        }
+      }
+      redraw();
+    };
+
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    process.stdout.write(prefix);
+    process.stdin.on("data", onData);
+  });
+}
+
+export function promptConfirm({
+  message,
+  defaultValue = true,
+  yesLabel = "Yes",
+  noLabel = "No",
+}) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    return Promise.resolve(defaultValue);
+  }
+
+  return new Promise((res) => {
+    let value = Boolean(defaultValue);
+    let renderedLines = 0;
+
+    const clearRendered = () => {
+      if (renderedLines > 0) {
+        if (renderedLines > 1) {
+          process.stdout.write(`\x1b[${renderedLines - 1}A`);
+        }
+        process.stdout.write("\r\x1b[J");
+      }
+    };
+
+    const render = () => {
+      clearRendered();
+      const yesPart = value
+        ? `\x1b[36m●\x1b[0m \x1b[1m${yesLabel}\x1b[0m`
+        : `\x1b[2m○ ${yesLabel}\x1b[0m`;
+      const noPart = !value
+        ? `\x1b[36m●\x1b[0m \x1b[1m${noLabel}\x1b[0m`
+        : `\x1b[2m○ ${noLabel}\x1b[0m`;
+
+      const lines = [
+        `  \x1b[36m◆\x1b[0m  ${message}  \x1b[2m(←/→ or Y/N, Enter confirm)\x1b[0m`,
+        `  │  ${yesPart}    ${noPart}`,
+      ];
+
+      renderedLines = lines.length;
+      process.stdout.write(lines.join("\n"));
+    };
+
+    const cleanup = () => {
+      process.stdin.removeListener("keypress", onKeypress);
+      if (process.stdin.isTTY) {
+        process.stdin.setRawMode(false);
+      }
+      process.stdin.pause();
+      process.stdout.write("\x1b[?25h");
+    };
+
+    const onKeypress = (_, key = {}) => {
+      if (key.ctrl && key.name === "c") {
+        clearRendered();
+        cleanup();
+        console.log("  \x1b[31m└  Setup cancelled.\x1b[0m\n");
+        process.exit(130);
+      }
+
+      if (
+        key.name === "left" ||
+        key.name === "right" ||
+        key.name === "up" ||
+        key.name === "down" ||
+        key.name === "tab" ||
+        key.name === "space"
+      ) {
+        value = !value;
+        render();
+      } else if (key.name === "y") {
+        value = true;
+        render();
+      } else if (key.name === "n") {
+        value = false;
+        render();
+      } else if (key.name === "return" || key.name === "enter") {
+        clearRendered();
+        cleanup();
+        const chosenText = value ? yesLabel : noLabel;
+        process.stdout.write(
+          `  \x1b[32m◇\x1b[0m  ${message}: \x1b[2m${chosenText}\x1b[0m\n`
+        );
+        res(value);
+      }
+    };
+
+    emitKeypressEvents(process.stdin);
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    process.stdout.write("\x1b[?25l");
+    process.stdin.on("keypress", onKeypress);
+    render();
+  });
+}
+
 export function promptSelect({ message, options, initialIndex = 0 }) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     return Promise.resolve(options[initialIndex]?.value);
@@ -303,4 +452,92 @@ export function promptMultiSelect({
     process.stdin.on("keypress", onKeypress);
     render();
   });
+}
+
+export async function promptFinalLaunch({
+  projectDir,
+  packageSlug,
+  displayBrand,
+  projectLabel = "Project",
+  pm,
+  installed,
+}) {
+  const startCmd = formatStartCommand(packageSlug, pm, installed);
+
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    console.log("  │");
+    console.log(`  │  Run command:  \x1b[36m${startCmd}\x1b[0m`);
+    console.log("  │");
+    console.log(
+      `  \x1b[1m└  ${projectLabel} "${displayBrand}" is ready — good luck creating!\x1b[0m\n`
+    );
+    return;
+  }
+
+  if (!installed) {
+    const copied = await copyToClipboard(startCmd);
+    const pasteKey = process.platform === "darwin" ? "Cmd+V" : "Ctrl+V";
+    console.log("  │");
+    console.log(`  │  Run command:  \x1b[36m${startCmd}\x1b[0m`);
+    if (copied) {
+      console.log(
+        `  \x1b[32m◇\x1b[0m  Copied start command to clipboard (${pasteKey} to paste)`
+      );
+    }
+    console.log("  │");
+    console.log(
+      `  \x1b[1m└  ${projectLabel} "${displayBrand}" is ready — good luck creating!\x1b[0m\n`
+    );
+    return;
+  }
+
+  const runDevLabel = pm === "npm" ? "npm run dev" : `${pm} dev`;
+  console.log("  │");
+  const action = await promptSelect({
+    message: "Next step",
+    options: [
+      {
+        value: "run",
+        label: `Start dev server now (${runDevLabel})`,
+        hint: "Launches Vite immediately",
+        summary: `Starting dev server (${runDevLabel})`,
+      },
+      {
+        value: "copy",
+        label: `Copy "${startCmd}" & exit`,
+        hint: "Copies command to clipboard",
+        summary: "Copied start command to clipboard",
+      },
+    ],
+  });
+
+  if (action === "run") {
+    console.log("  │");
+    console.log(
+      `  \x1b[1m└  ${projectLabel} "${displayBrand}" is ready — good luck creating!\x1b[0m\n`
+    );
+    const runArgs = pm === "npm" ? ["run", "dev"] : ["dev"];
+    const devProc = spawn(pm, runArgs, {
+      cwd: projectDir,
+      stdio: "inherit",
+      shell: true,
+    });
+    devProc.on("exit", (code) => process.exit(code ?? 0));
+    return;
+  }
+
+  const copied = await copyToClipboard(startCmd);
+  const pasteKey = process.platform === "darwin" ? "Cmd+V" : "Ctrl+V";
+  console.log("  │");
+  console.log(`  │  Run command:  \x1b[36m${startCmd}\x1b[0m`);
+  console.log("  │");
+  if (copied) {
+    console.log(
+      `  \x1b[1m└  ${projectLabel} "${displayBrand}" is ready — press ${pasteKey} to launch. Good luck creating!\x1b[0m\n`
+    );
+  } else {
+    console.log(
+      `  \x1b[1m└  ${projectLabel} "${displayBrand}" is ready — good luck creating!\x1b[0m\n`
+    );
+  }
 }
