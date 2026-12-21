@@ -3,11 +3,13 @@ import FAQ from "../components/FAQ/FAQ";
 import { faqData } from "../data/faqData";
 import { STORE_INFO } from "../utils/storeInfo";
 import usePageMeta from "../hooks/usePageMeta";
+import { useToast } from "../hooks/useToast";
 import { SEO } from "../utils/seoData";
 import "../styles/pages/_contacts.scss";
 
 const Contacts = () => {
   usePageMeta(SEO.contacts);
+  const toast = useToast();
 
   useEffect(() => {
     if (window.location.hash === "#faq") {
@@ -160,7 +162,7 @@ const Contacts = () => {
           message: false,
         });
 
-        alert("Дякуємо! Ваше повідомлення надіслано.");
+        toast?.success("Дякуємо! Ваше повідомлення надіслано.");
 
         setTimeout(() => {
           setSubmitSuccess(false);

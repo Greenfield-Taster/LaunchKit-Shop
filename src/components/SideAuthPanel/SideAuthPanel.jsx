@@ -15,7 +15,13 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [legalModal, setLegalModal] = useState({ isOpen: false, type: 'terms' });
 
-  const { sendCode, login, loginWithGoogle } = useAuth();
+  const { sendCode, login, loginWithGoogle, demoCode } = useAuth();
+
+  const handleAutofillDemoCode = () => {
+    if (!demoCode || demoCode.length !== 6) return;
+    setError('');
+    setCode(demoCode.split(''));
+  };
 
   const handlePhoneChange = (e) => {
     setError('');
@@ -329,6 +335,21 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
                 <span className="phone-display-label">Код надіслано на:</span>
                 <span className="phone-display-number">+380 {phoneNumber}</span>
               </div>
+
+              {demoCode && (
+                <div className="demo-code-banner">
+                  <span>
+                    Демо-код: <strong>{demoCode}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="demo-code-banner__btn"
+                    onClick={handleAutofillDemoCode}
+                  >
+                    Підставити
+                  </button>
+                </div>
+              )}
 
               <div className="code-input-group">
                 <label className="input-label">
