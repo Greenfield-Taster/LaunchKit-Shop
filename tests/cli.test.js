@@ -87,10 +87,12 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
       brandColor: "#2563eb",
       cwd: tempRoot,
       install: false,
+      git: true,
       silent: true,
     });
 
     expect(result.packageSlug).toBe("coffee-house");
+    expect(existsSync(join(result.projectDir, ".git"))).toBe(true);
     expect(existsSync(join(result.projectDir, ".gitignore"))).toBe(true);
     expect(existsSync(join(result.projectDir, ".github"))).toBe(false);
     expect(existsSync(join(result.projectDir, "cli"))).toBe(false);

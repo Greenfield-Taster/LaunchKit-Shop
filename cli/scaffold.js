@@ -2,7 +2,8 @@ import { cp, readFile, writeFile, mkdir } from "fs/promises";
 import { existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { execSync, spawn } from "child_process";
+import { spawn } from "child_process";
+import { initLocalGitRepo } from "./gitSetup.js";
 import {
   isValidHex,
   normalizeHex,
@@ -226,6 +227,10 @@ function runInstallQuietly(pm, projectDir, silent) {
   });
 }
 
+export function installDependencies(pm, projectDir, silent = false) {
+  return runInstallQuietly(pm, projectDir, silent);
+}
+
 export async function scaffoldShop({
   rawName,
   brandName,
@@ -297,12 +302,7 @@ export async function scaffoldShop({
   await writeGeneratedReadme(projectDir, displayBrand, packageSlug, normalizedColor, pm);
 
   if (git) {
-    try {
-      execSync("git init", { cwd: projectDir, stdio: "ignore" });
-      if (!silent) {
-        console.log("  \x1b[32m◇\x1b[0m  Initialized Git repository");
-      }
-    } catch {}
+    await initLocalGitRepo(projectDir, { interactive: false, silent });
   }
 
   let installed = false;

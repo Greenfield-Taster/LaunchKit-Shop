@@ -45,9 +45,10 @@ cd my-shop && npm run dev
 
 All storefront UI copy, sample products, shipping presets, legal modals, and CLI prompts are written in clean English out of the box and live in plain, easy-to-edit files.
 
-## What's new in 1.3.0
+## What's new in 1.4.0
 
-- **Interactive CLI checkboxes & one-tap clipboard launch** — toggle workspace options with arrow-key + spacebar checkboxes (`◼` / `◻`), and press `Enter` at the end of setup to copy the combined `cd <project> && npm run dev` command directly to your clipboard (or launch the dev server immediately).
+- **Step-by-step install, Git & GitHub repository setup** — clear sequential `Yes / No` prompts ask whether to install dependencies now and whether to initialize Git. Choosing Git initializes `main` with an initial commit and lets you link your GitHub account, create a new Public or Private GitHub repository, and push automatically (via GitHub CLI `gh` or a Personal Access Token), or connect an existing remote URL.
+- **Streamlined launch & clipboard step** — choose straight between starting the Vite dev server immediately (`Start dev server now`) or copying the combined `cd <project> && npm run dev` command to your clipboard and exiting cleanly.
 - **100% English CLI & storefront** — every wizard prompt, status line, sample product, shipping preset, checkout flow, legal modal, and notification is written in clean English.
 - **Polished, aligned CLI terminal UI** — uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
 - **Instant zero-dependency `npx` startup** — the CLI package ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-shop@latest` launches immediately.
