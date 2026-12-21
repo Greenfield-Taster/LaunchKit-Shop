@@ -1,5 +1,11 @@
 # LaunchKit Shop
 
+> **Run with `npx` (do not use `npm i` from the npm sidebar):**
+> ```bash
+> npx @greenfield-taster/launchkit-shop@latest
+> ```
+> *Note: The `npm i` box in the right sidebar is hardcoded by npmjs.com for all packages. Because LaunchKit Shop is an interactive project generator CLI (with 0 runtime dependencies), always launch it with `npx`.*
+
 A command-line tool that scaffolds a clean, ready-to-run React 19 e-commerce storefront. Pick a project name and a single brand hex color — the CLI computes a complete SCSS + CSS custom-property palette with WCAG-compliant contrast, recolors the SVG favicon, configures store metadata, and installs dependencies automatically.
 
 - **npm:** https://www.npmjs.com/package/@greenfield-taster/launchkit-shop
@@ -10,7 +16,7 @@ A command-line tool that scaffolds a clean, ready-to-run React 19 e-commerce sto
 Interactive wizard:
 
 ```bash
-npx @greenfield-taster/launchkit-shop
+npx @greenfield-taster/launchkit-shop@latest
 ```
 
 Non-interactive CLI flags:
@@ -40,8 +46,10 @@ npm run dev
 
 The storefront copy, sample products, and delivery presets target Ukrainian online stores out of the box, with every string stored in plain, easy-to-edit files.
 
-## What's new in 1.1.0
+## What's new in 1.1.1
 
+- **Instant zero-dependency `npx` startup** — the CLI package itself now ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-shop@latest` launches the interactive prompt immediately, while placing `react`, `react-dom`, `react-router-dom`, and `lucide-react` cleanly into the generated app's `dependencies`.
+- **Clearer `npx` instructions on npm** — highlighted `npx` command directly in the package description and top callout so users don't accidentally run npm's hardcoded `npm i` sidebar snippet.
 - **Lean zero-bloat dependency tree** — removed unused UI/OAuth packages (`@mui/material`, `@emotion/*`, `@react-oauth/google`, `prop-types`), shrinking `node_modules` by 50+ MB and speeding up scaffolding.
 - **Upgraded CLI wizard** — non-interactive flags, ANSI truecolor palette preview in the terminal, WCAG contrast calculation for text on primary surfaces, automatic Cyrillic-to-slug transliteration, brand-tinted SVG favicon, and clean `.gitignore` + `README.md` generation.
 - **Live search & richer catalog** — instant product search popover in the header, URL-synced `?q=` catalog search, removable active filter chips, and sorting by price, rating, discount, name, or newest.
