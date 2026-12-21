@@ -55,10 +55,31 @@ async function updatePackageJson(projectDir, packageSlug) {
   const pkg = JSON.parse(await readFile(pkgFile, "utf-8"));
 
   const templateOnlyDeps = ["vitest"];
+  const appDevOnlyDeps = [
+    "@eslint/js",
+    "@vitejs/plugin-react",
+    "eslint",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-react-refresh",
+    "globals",
+    "sass",
+    "vite",
+  ];
+
+  const allDeps = {
+    ...(pkg.dependencies || {}),
+    ...(pkg.devDependencies || {}),
+  };
+
+  const dependencies = {};
   const devDependencies = {};
-  for (const [name, version] of Object.entries(pkg.devDependencies || {})) {
-    if (!templateOnlyDeps.includes(name)) {
+
+  for (const [name, version] of Object.entries(allDeps)) {
+    if (templateOnlyDeps.includes(name)) continue;
+    if (appDevOnlyDeps.includes(name)) {
       devDependencies[name] = version;
+    } else {
+      dependencies[name] = version;
     }
   }
 
@@ -73,7 +94,7 @@ async function updatePackageJson(projectDir, packageSlug) {
       lint: "eslint .",
       preview: "vite preview",
     },
-    dependencies: pkg.dependencies || {},
+    dependencies,
     devDependencies,
   };
 

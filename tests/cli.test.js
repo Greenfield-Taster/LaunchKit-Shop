@@ -98,7 +98,10 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
       await readFile(join(result.projectDir, "package.json"), "utf-8"),
     );
     expect(pkg.name).toBe("kava-dim");
+    expect(pkg.dependencies.react).toBeDefined();
+    expect(pkg.dependencies["react-router-dom"]).toBeDefined();
     expect(pkg.dependencies["@mui/material"]).toBeUndefined();
+    expect(pkg.devDependencies.vite).toBeDefined();
     expect(pkg.devDependencies.eslint).toBeDefined();
     expect(pkg.devDependencies.vitest).toBeUndefined();
 

@@ -1,8 +1,8 @@
 {
   "name": "@greenfield-taster/launchkit-shop",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
-  "description": "CLI wizard to scaffold a ready-to-use React 19 e-commerce shop template with auto-generated color palette",
+  "description": "Run `npx @greenfield-taster/launchkit-shop` — interactive CLI wizard to scaffold a React 19 e-commerce storefront with an auto-generated color palette",
   "keywords": [
     "shop",
     "ecommerce",
@@ -11,7 +11,8 @@
     "vite",
     "scss",
     "scaffold",
-    "cli"
+    "cli",
+    "npx"
   ],
   "author": "greenfield-taster",
   "license": "MIT",
@@ -30,12 +31,6 @@
     "preview": "vite preview",
     "create": "node cli/create.js"
   },
-  "dependencies": {
-    "lucide-react": "^0.577.0",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-router-dom": "^7.13.1"
-  },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
     "@vitejs/plugin-react": "^5.1.4",
@@ -43,6 +38,10 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.19",
     "globals": "^16.0.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-router-dom": "^7.13.1",
     "sass": "^1.97.3",
     "vite": "^7.3.1",
     "vitest": "^3.1.1"
