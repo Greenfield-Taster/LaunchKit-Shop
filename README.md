@@ -36,7 +36,7 @@ npm run dev
 
 | Option | Description | Default |
 |---|---|---|
-| `<name>` or `--name <slug>` | Target folder and valid npm package slug (Cyrillic names are transliterated automatically) | Prompted |
+| `<name>` or `--name <slug>` | Target folder and valid npm package slug | Prompted |
 | `--brand "<Name>"` | Display brand name written to Header, Footer, `storeInfo.js`, `seoData.js`, and `index.html` | `<name>` |
 | `-c, --color <hex>` | Primary brand hex color (`#rgb` or `#rrggbb`) | `#a66e4a` |
 | `--pm <npm\|pnpm\|yarn\|bun>` | Package manager used to install dependencies | Auto-detected |
@@ -44,16 +44,17 @@ npm run dev
 | `--no-install` | Skip running package installation | `false` |
 | `-y, --yes` | Run non-interactively using defaults for any omitted options | `false` |
 
-The storefront copy, sample products, and delivery presets target Ukrainian online stores out of the box, with every string stored in plain, easy-to-edit files.
+All storefront UI copy, sample products, shipping presets, legal modals, and CLI prompts are written in clean English out of the box and live in plain, easy-to-edit files.
 
-## What's new in 1.1.1
+## What's new in 1.2.0
 
-- **Instant zero-dependency `npx` startup** — the CLI package itself now ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-shop@latest` launches the interactive prompt immediately, while placing `react`, `react-dom`, `react-router-dom`, and `lucide-react` cleanly into the generated app's `dependencies`.
-- **Clearer `npx` instructions on npm** — highlighted `npx` command directly in the package description and top callout so users don't accidentally run npm's hardcoded `npm i` sidebar snippet.
+- **100% English CLI & storefront** — every wizard prompt, status line, sample product, shipping preset, checkout flow, legal modal, and notification is now written in clean English.
+- **Polished, aligned CLI terminal UI** — redesigned the interactive wizard with a uniform vertical guide rail, solid truecolor block swatches (`██`) for Primary, Secondary, and Neutral scales, quiet spinner-driven dependency installation, and ESLint 10 (zero deprecation warnings).
+- **Instant zero-dependency `npx` startup** — the CLI package ships with `0` runtime dependencies so `npx @greenfield-taster/launchkit-shop@latest` launches immediately.
 - **Lean zero-bloat dependency tree** — removed unused UI/OAuth packages (`@mui/material`, `@emotion/*`, `@react-oauth/google`, `prop-types`), shrinking `node_modules` by 50+ MB and speeding up scaffolding.
 - **Upgraded CLI wizard** — non-interactive flags, ANSI truecolor palette preview in the terminal, WCAG contrast calculation for text on primary surfaces, automatic Cyrillic-to-slug transliteration, brand-tinted SVG favicon, and clean `.gitignore` + `README.md` generation.
 - **Live search & richer catalog** — instant product search popover in the header, URL-synced `?q=` catalog search, removable active filter chips, and sorting by price, rating, discount, name, or newest.
-- **End-to-end order lifecycle** — `Checkout` now supports Ukrainian delivery presets (Nova Poshta, Ukrposhta, Courier, Store Pickup) with dynamic free-shipping calculation, persists placed orders via `OrdersProvider`, redirects to a dedicated `/order-success/:orderId` confirmation page, and syncs directly with `Profile` order history (including one-click reorder).
+- **End-to-end order lifecycle** — `Checkout` supports 4 shipping presets (Standard Ground, Express Courier, Parcel Locker, Store Pickup) with dynamic free-shipping calculation, persists placed orders via `OrdersProvider`, redirects to `/order-success/:orderId`, and syncs directly with `Profile` order history (including one-click reorder).
 - **Product variants, reviews & recently viewed** — variant selector pills (color, size, kit), quantity stepper, one-click buy, interactive customer review form persisted in `localStorage`, breadcrumbs, and a recently viewed products carousel.
 - **Toast notifications, demo OTP & API adapter** — clean `ToastProvider` replacing browser alerts, one-click demo OTP autofill banner in `SideAuthPanel`, lazy-loaded routes with skeletons, ESLint 9 flat config, and a plug-and-play `src/services/api.js` layer ready for `VITE_API_URL`.
 
