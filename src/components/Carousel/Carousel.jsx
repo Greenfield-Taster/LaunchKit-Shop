@@ -185,7 +185,7 @@ const Carousel = ({
                   }`}
                   onClick={() => scroll("left")}
                   disabled={!canScrollLeft}
-                  aria-label="Попередній слайд"
+                  aria-label="Previous slide"
                 >
                   &#8592;
                 </button>
@@ -195,7 +195,7 @@ const Carousel = ({
                   }`}
                   onClick={() => scroll("right")}
                   disabled={!canScrollRight}
-                  aria-label="Наступний слайд"
+                  aria-label="Next slide"
                 >
                   &#8594;
                 </button>

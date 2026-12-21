@@ -37,7 +37,7 @@ function App() {
         <AuthProvider>
           <WishlistProvider>
             <OrdersProvider>
-              <CartProvider currency="₴">
+              <CartProvider currency="$">
                 <Router>
                   <ScrollToTop />
                   <Layout>

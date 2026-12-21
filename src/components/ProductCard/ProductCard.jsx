@@ -7,7 +7,7 @@ import "./ProductCard.scss";
 
 const ProductCard = ({ product }) => {
   const { id, name, price, oldPrice, image, inStock = true } = product;
-  const { addItem } = useCart();
+  const { addItem, currency } = useCart();
   const toast = useToast();
   const [isAdded, setIsAdded] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -34,7 +34,7 @@ const ProductCard = ({ product }) => {
       qty: 1,
     });
 
-    toast?.success(`«${name}» додано в кошик`);
+    toast?.success(`"${name}" added to cart`);
     setIsAdded(true);
 
     setTimeout(() => {
@@ -80,11 +80,13 @@ const ProductCard = ({ product }) => {
 
         <div className="product-card__price-wrapper">
           <span className="product-card__price">
-            {price?.toLocaleString("uk-UA")}&nbsp;&#8372;
+            {currency}
+            {price?.toLocaleString("en-US")}
           </span>
           {hasDiscount && (
             <span className="product-card__old-price">
-              {oldPrice?.toLocaleString("uk-UA")}&nbsp;&#8372;
+              {currency}
+              {oldPrice?.toLocaleString("en-US")}
             </span>
           )}
         </div>
@@ -94,17 +96,17 @@ const ProductCard = ({ product }) => {
             to={`/product/${id}`}
             className="product-card__button product-card__button--primary"
           >
-            Детальніше
+            Details
           </Link>
           <button
             className={`product-card__button product-card__button--secondary ${
               isAdded ? "product-card__button--added" : ""
             }`}
             onClick={handleAddToCart}
-            aria-label={`Додати ${name} в кошик`}
+            aria-label={`Add ${name} to cart`}
             disabled={isAdded || !inStock}
           >
-            {!inStock ? "Немає" : isAdded ? "Додано!" : "Купити"}
+            {!inStock ? "Sold Out" : isAdded ? "Added!" : "Add to Cart"}
           </button>
         </div>
       </div>

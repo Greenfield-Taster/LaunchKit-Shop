@@ -1,47 +1,47 @@
 export const SITE_NAME = "My Shop";
-export const BASE_URL = "https://myshop.com.ua";
-export const DEFAULT_DESCRIPTION = "Ваш надійний інтернет-магазин якісних товарів з доставкою по всій Україні";
+export const BASE_URL = "https://myshop.com";
+export const DEFAULT_DESCRIPTION = "Quality products with fast nationwide shipping and a satisfaction guarantee.";
 export const DEFAULT_OG_IMAGE = "/image-placeholder.png";
 
 export const SEO = {
   home: {
-    title: "Інтернет-магазин",
+    title: "Online Store",
     description: DEFAULT_DESCRIPTION,
   },
   catalog: {
-    title: "Каталог товарів",
-    description: "Каталог товарів з фільтрами, пошуком та швидкою доставкою",
+    title: "Catalog",
+    description: "Browse our full product catalog with search, filters, and fast shipping.",
   },
   contacts: {
-    title: "Контакти",
-    description: "Зв'яжіться з нами — контакти, графік роботи та часті питання",
+    title: "Contact Us",
+    description: "Get in touch with our team — contact details, business hours, and FAQs.",
   },
   checkout: {
-    title: "Оформлення замовлення",
-    description: "Швидке та зручне оформлення замовлення з доставкою по Україні",
+    title: "Checkout",
+    description: "Fast and secure order checkout.",
     noindex: true,
   },
   orderSuccess: {
-    title: "Замовлення оформлено",
-    description: "Дякуємо за ваше замовлення",
+    title: "Order Confirmed",
+    description: "Thank you for your order.",
     noindex: true,
   },
   wishlist: {
-    title: "Список бажань",
-    description: "Збережені товари у вашому списку бажань",
+    title: "Wishlist",
+    description: "Products saved to your wishlist.",
   },
   profile: {
-    title: "Особистий кабінет",
-    description: "Профіль покупця та історія замовлень",
+    title: "My Account",
+    description: "Manage your profile details and view order history.",
     noindex: true,
   },
   faq: {
-    title: "Часті питання",
-    description: "Відповіді на часті питання про доставку, оплату та повернення",
+    title: "FAQ",
+    description: "Frequently asked questions about shipping, payments, and returns.",
   },
   notFound: {
-    title: "404 — Сторінку не знайдено",
-    description: "Запитану сторінку не знайдено",
+    title: "404 — Page Not Found",
+    description: "The requested page could not be found.",
     noindex: true,
   },
 };

@@ -1,42 +1,42 @@
 export const faqData = [
   {
-    question: "Як оформити замовлення?",
+    question: "How do I place an order?",
     answer:
-      "Оберіть товар, додайте його в кошик та перейдіть до оформлення. Заповніть контактні дані та оберіть спосіб доставки. Після підтвердження ви отримаєте повідомлення з деталями замовлення.",
+      "Choose a product, select your preferred options, add it to the cart, and proceed to checkout. Fill in your contact and delivery details to receive an instant order confirmation.",
   },
   {
-    question: "Які способи доставки доступні?",
+    question: "What shipping options are available?",
     answer:
-      "Ми доставляємо замовлення Новою Поштою та Укрпоштою по всій Україні. Також доступна кур'єрська доставка по Києву та передмістю. Термін доставки — від 1 до 3 робочих днів.",
+      "We offer Standard Ground Shipping (3–5 business days), Express Courier Delivery (1–2 business days), Parcel Locker delivery, and free Store Pickup. Orders over $150 qualify for free shipping.",
   },
   {
-    question: "Які способи оплати ви приймаєте?",
+    question: "Which payment methods do you accept?",
     answer:
-      "Ви можете оплатити замовлення карткою Visa або Mastercard, через Apple Pay чи Google Pay. Також доступна оплата при отриманні (накладений платіж) та безготівковий розрахунок для юридичних осіб.",
+      "We accept Visa, Mastercard, Apple Pay, Google Pay, bank invoice transfers for business orders, and payment upon delivery.",
   },
   {
-    question: "Чи можна повернути товар?",
+    question: "What is your return policy?",
     answer:
-      "Так, ви можете повернути товар протягом 14 днів з моменту отримання, якщо він не був у використанні та збережено товарний вигляд і упаковку. Для повернення зверніться до нашої служби підтримки.",
+      "You can return or exchange unused items in their original packaging within 30 days of delivery. Contact our support team to receive a prepaid return label.",
   },
   {
-    question: "Яка гарантія на товари?",
+    question: "Do products include a warranty?",
     answer:
-      "На всі товари діє гарантія від виробника від 12 до 36 місяців залежно від категорії. Гарантійне обслуговування здійснюється в авторизованих сервісних центрах.",
+      "All items include a manufacturer warranty ranging from 12 to 36 months depending on the product line.",
   },
   {
-    question: "Як використати промокод?",
+    question: "How do I apply a promo code?",
     answer:
-      "Введіть промокод у відповідне поле на сторінці кошика або під час оформлення замовлення. Знижка буде застосована автоматично. Зверніть увагу, що промокоди мають обмежений термін дії та не сумуються з іншими акціями.",
+      "Open the cart side panel, type your promo code (for example WELCOME, SALE10, or SAVE50), and click Apply. Your discount will be calculated automatically.",
   },
   {
-    question: "Як зв'язатися з підтримкою?",
+    question: "How can I contact customer support?",
     answer:
-      "Наша служба підтримки працює щодня з 9:00 до 20:00. Ви можете зателефонувати за номером +380 (44) 123-45-67, написати на email support@example.com або скористатися формою зворотного зв'язку на сторінці контактів.",
+      "Reach us via the contact form, email hello@myshop.com, or call +1 (555) 123-4567 during business hours.",
   },
   {
-    question: "Як відстежити замовлення?",
+    question: "How do I track my order?",
     answer:
-      "Після відправлення замовлення ви отримаєте SMS та email з номером для відстеження. Статус доставки можна перевірити на сайті перевізника або в особистому кабінеті на нашому сайті.",
+      "Once your order ships, we send a tracking link via email and SMS. You can also check order status anytime on your Account page.",
   },
 ];

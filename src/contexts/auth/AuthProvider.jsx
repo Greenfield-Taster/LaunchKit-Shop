@@ -30,7 +30,7 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(
     async (phone, code) => {
       if (code !== pendingCode) {
-        return { success: false, error: "Невірний код підтвердження" };
+        return { success: false, error: "Invalid verification code" };
       }
       const userData = {
         id: 1,
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }) => {
   const loginWithGoogle = useCallback(async () => {
     const userData = {
       id: 2,
-      name: "Google Користувач",
+      name: "Google User",
       email: "user@gmail.com",
       avatar: null,
       createdAt: new Date().toISOString(),

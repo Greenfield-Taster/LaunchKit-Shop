@@ -1,10 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../hooks/useAuth";
-import { useOrders } from "../hooks/useOrders";
-import { useCart } from "../hooks/useCart";
-import { useToast } from "../hooks/useToast";
-import usePageMeta from "../hooks/usePageMeta";
-import { SEO } from "../utils/seoData";
+import { useNavigate } from "react-router-dom";
 import {
   User,
   Mail,
@@ -23,16 +18,30 @@ import {
   AlertCircle,
   RotateCcw,
 } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { useOrders } from "../hooks/useOrders";
+import { useCart } from "../hooks/useCart";
+import { useToast } from "../hooks/useToast";
+import usePageMeta from "../hooks/usePageMeta";
+import { SEO } from "../utils/seoData";
 import "../styles/pages/_profile.scss";
 
 const Profile = () => {
   usePageMeta(SEO.profile);
   const { user, logout, updateUser, isAuthenticated, isLoading } = useAuth();
   const { orders } = useOrders();
-  const { addItem } = useCart();
+  const { addItem, currency } = useCart();
   const toast = useToast();
   const navigate = useNavigate();
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState(null);
+  const [editedUser, setEditedUser] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: user?.phone || "",
+  });
 
   const handleReorder = (order) => {
     order.items.forEach((item) => {
@@ -45,17 +54,8 @@ const Profile = () => {
         qty: item.quantity || 1,
       });
     });
-    toast?.success(`Товари із замовлення ${order.id} додано в кошик!`);
+    toast?.success(`Items from order ${order.id} added to cart!`);
   };
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState(null);
-  const [editedUser, setEditedUser] = useState({
-    name: user?.name || "",
-    email: user?.email || "",
-    phone: user?.phone || "",
-  });
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -66,11 +66,14 @@ const Profile = () => {
     setSaveMessage(null);
 
     if (!editedUser.name?.trim()) {
-      setSaveMessage({ type: "error", text: "Введіть ім'я" });
+      setSaveMessage({ type: "error", text: "Please enter your name" });
       return;
     }
-    if (editedUser.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editedUser.email)) {
-      setSaveMessage({ type: "error", text: "Невірний формат email" });
+    if (
+      editedUser.email &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editedUser.email)
+    ) {
+      setSaveMessage({ type: "error", text: "Invalid email format" });
       return;
     }
 
@@ -80,10 +83,13 @@ const Profile = () => {
 
     if (result.success) {
       setIsEditing(false);
-      setSaveMessage({ type: "success", text: "Дані успішно збережено" });
+      setSaveMessage({ type: "success", text: "Profile updated successfully" });
       setTimeout(() => setSaveMessage(null), 4000);
     } else {
-      setSaveMessage({ type: "error", text: result.error || "Не вдалося зберегти дані" });
+      setSaveMessage({
+        type: "error",
+        text: result.error || "Failed to save profile changes",
+      });
     }
 
     setIsSaving(false);
@@ -105,20 +111,20 @@ const Profile = () => {
 
   const getStatusConfig = (status) => {
     const configs = {
-      pending: { label: "Очікує обробки", icon: Clock, color: "warning" },
-      confirmed: { label: "Підтверджено", icon: CheckCircle, color: "info" },
-      processing: { label: "Обробляється", icon: Clock, color: "warning" },
-      shipping: { label: "В дорозі", icon: Truck, color: "info" },
-      delivered: { label: "Доставлено", icon: CheckCircle, color: "success" },
-      cancelled: { label: "Скасовано", icon: XCircle, color: "error" },
+      pending: { label: "Pending", icon: Clock, color: "warning" },
+      confirmed: { label: "Confirmed", icon: CheckCircle, color: "info" },
+      processing: { label: "Processing", icon: Clock, color: "warning" },
+      shipping: { label: "In Transit", icon: Truck, color: "info" },
+      delivered: { label: "Delivered", icon: CheckCircle, color: "success" },
+      cancelled: { label: "Cancelled", icon: XCircle, color: "error" },
     };
     return configs[status] || configs.pending;
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return "Нещодавно";
+    if (!dateString) return "Recently";
     const date = new Date(dateString);
-    return date.toLocaleDateString("uk-UA", {
+    return date.toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -129,7 +135,7 @@ const Profile = () => {
     return (
       <div className="profile-page">
         <div className="profile-container">
-          <p>Завантаження...</p>
+          <p>Loading...</p>
         </div>
       </div>
     );
@@ -142,16 +148,17 @@ const Profile = () => {
           <div className="profile-not-auth">
             <User size={64} />
             <h2 className="profile-not-auth__title">
-              Увійдіть щоб переглянути профіль
+              Sign in to view your account
             </h2>
             <p className="profile-not-auth__text">
-              Авторизуйтесь, щоб отримати доступ до вашого профілю та історії замовлень
+              Sign in to manage your profile details and access your order
+              history.
             </p>
             <button
               className="btn btn-primary"
               onClick={() => navigate("/")}
             >
-              На головну
+              Back to Home
             </button>
           </div>
         </div>
@@ -164,19 +171,19 @@ const Profile = () => {
       <div className="profile-container">
         <div className="profile-header">
           <div className="profile-header__content">
-            <h1 className="profile-header__title">Мій профіль</h1>
+            <h1 className="profile-header__title">My Account</h1>
             <p className="profile-header__subtitle">
-              Керуйте своїми персональними даними та налаштуваннями
+              Manage your personal details and view past orders
             </p>
           </div>
 
           <button
             className="btn btn-outline btn-icon"
             onClick={handleLogout}
-            title="Вийти з акаунту"
+            title="Sign out"
           >
             <LogOut size={20} />
-            <span>Вийти</span>
+            <span>Sign Out</span>
           </button>
         </div>
 
@@ -187,7 +194,7 @@ const Profile = () => {
             </div>
             <div className="profile-user-info__details">
               <h2 className="profile-user-info__name">
-                {user?.name || "Користувач"}
+                {user?.name || "Customer"}
               </h2>
               <p className="profile-user-info__email">
                 {user?.email || user?.phone || ""}
@@ -197,7 +204,7 @@ const Profile = () => {
           <div className="profile-user-info__right">
             <Calendar size={18} />
             <span className="profile-user-info__date">
-              Дата реєстрації: {formatDate(user?.createdAt)}
+              Member since: {formatDate(user?.createdAt)}
             </span>
           </div>
         </div>
@@ -205,7 +212,7 @@ const Profile = () => {
         <div className="profile-content">
           <div className="profile-card profile-details">
             <div className="profile-card__header">
-              <h3 className="profile-card__title">Персональні дані</h3>
+              <h3 className="profile-card__title">Personal Details</h3>
 
               {!isEditing ? (
                 <button
@@ -213,7 +220,7 @@ const Profile = () => {
                   onClick={() => setIsEditing(true)}
                 >
                   <Edit2 size={16} />
-                  <span>Редагувати</span>
+                  <span>Edit</span>
                 </button>
               ) : (
                 <div className="profile-card__actions">
@@ -223,7 +230,7 @@ const Profile = () => {
                     disabled={isSaving}
                   >
                     <X size={16} />
-                    <span>Скасувати</span>
+                    <span>Cancel</span>
                   </button>
                   <button
                     className="btn btn-sm btn-primary"
@@ -231,15 +238,21 @@ const Profile = () => {
                     disabled={isSaving}
                   >
                     <Save size={16} />
-                    <span>{isSaving ? "Збереження..." : "Зберегти"}</span>
+                    <span>{isSaving ? "Saving..." : "Save"}</span>
                   </button>
                 </div>
               )}
             </div>
 
             {saveMessage && (
-              <div className={`profile-save-message profile-save-message--${saveMessage.type}`}>
-                {saveMessage.type === "success" ? <CheckCircle size={16} /> : <AlertCircle size={16} />}
+              <div
+                className={`profile-save-message profile-save-message--${saveMessage.type}`}
+              >
+                {saveMessage.type === "success" ? (
+                  <CheckCircle size={16} />
+                ) : (
+                  <AlertCircle size={16} />
+                )}
                 <span>{saveMessage.text}</span>
               </div>
             )}
@@ -248,7 +261,7 @@ const Profile = () => {
               <div className="profile-form__group">
                 <label className="profile-form__label">
                   <User size={18} />
-                  <span>Ім'я</span>
+                  <span>Name</span>
                 </label>
                 {isEditing ? (
                   <input
@@ -257,11 +270,11 @@ const Profile = () => {
                     className="profile-form__input"
                     value={editedUser.name}
                     onChange={handleInputChange}
-                    placeholder="Введіть ваше ім'я"
+                    placeholder="Enter your name"
                   />
                 ) : (
                   <p className="profile-form__value">
-                    {user?.name || "Не вказано"}
+                    {user?.name || "Not specified"}
                   </p>
                 )}
               </div>
@@ -282,7 +295,7 @@ const Profile = () => {
                   />
                 ) : (
                   <p className="profile-form__value">
-                    {user?.email || "Не вказано"}
+                    {user?.email || "Not specified"}
                   </p>
                 )}
               </div>
@@ -290,7 +303,7 @@ const Profile = () => {
               <div className="profile-form__group">
                 <label className="profile-form__label">
                   <Phone size={18} />
-                  <span>Телефон</span>
+                  <span>Phone</span>
                 </label>
                 {isEditing ? (
                   <input
@@ -299,11 +312,11 @@ const Profile = () => {
                     className="profile-form__input"
                     value={editedUser.phone}
                     onChange={handleInputChange}
-                    placeholder="0XX XXX XX XX"
+                    placeholder="+1 (555) 123-4567"
                   />
                 ) : (
                   <p className="profile-form__value profile-form__value--phone">
-                    {user?.phone || "Не вказано"}
+                    {user?.phone || "Not specified"}
                   </p>
                 )}
               </div>
@@ -316,14 +329,14 @@ const Profile = () => {
           <div className="profile-orders__header">
             <h3 className="profile-orders__title">
               <Package size={24} />
-              Історія замовлень
+              Order History
             </h3>
           </div>
 
           {orders.length === 0 ? (
             <div className="profile-orders-empty">
               <Package size={48} />
-              <p>У вас поки немає замовлень</p>
+              <p>You haven&apos;t placed any orders yet</p>
             </div>
           ) : (
             <div className="profile-orders-list">
@@ -337,7 +350,7 @@ const Profile = () => {
                       <div className="order-card__header-left">
                         <div className="order-card__id">
                           <Package size={20} />
-                          <span>Замовлення {order.id}</span>
+                          <span>Order {order.id}</span>
                         </div>
                         <div className="order-card__date">
                           <Calendar size={16} />
@@ -363,11 +376,12 @@ const Profile = () => {
                           </div>
                           <div className="order-item__pricing">
                             <span className="order-item__qty-price">
-                              {item.quantity} x{" "}
-                              {Number(item.price).toLocaleString("uk-UA")} грн
+                              {item.quantity} &times; {currency}
+                              {Number(item.price).toLocaleString("en-US")}
                             </span>
                             <span className="order-item__total">
-                              {Number(item.total).toLocaleString("uk-UA")} грн
+                              {currency}
+                              {Number(item.total).toLocaleString("en-US")}
                             </span>
                           </div>
                         </div>
@@ -392,15 +406,16 @@ const Profile = () => {
                             onClick={() => handleReorder(order)}
                           >
                             <RotateCcw size={14} />
-                            <span>Повторити</span>
+                            <span>Reorder</span>
                           </button>
                           <div className="order-card__total">
                             <CreditCard size={16} />
                             <span className="order-card__total-label">
-                              Загальна сума:
+                              Total:
                             </span>
                             <span className="order-card__total-value">
-                              {Number(order.total).toLocaleString("uk-UA")} грн
+                              {currency}
+                              {Number(order.total).toLocaleString("en-US")}
                             </span>
                           </div>
                         </div>

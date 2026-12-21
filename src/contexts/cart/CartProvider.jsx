@@ -5,7 +5,7 @@ const CART_STORAGE_KEY = "cart";
 const PROMO_STORAGE_KEY = "cart_promo";
 
 export const FREE_SHIPPING_THRESHOLD =
-  Number(import.meta.env?.VITE_FREE_SHIPPING_THRESHOLD) || 2500;
+  Number(import.meta.env?.VITE_FREE_SHIPPING_THRESHOLD) || 150;
 
 export const PROMO_CODES = {
   SALE10: { discount: 10, type: "percentage" },
@@ -33,7 +33,7 @@ const normalizeStoredItems = (rawItems) => {
   }));
 };
 
-export const CartProvider = ({ children, currency = "₴" }) => {
+export const CartProvider = ({ children, currency = "$" }) => {
   const [items, setItems] = useState(() =>
     normalizeStoredItems(loadFromStorage(CART_STORAGE_KEY, [])),
   );
@@ -113,12 +113,12 @@ export const CartProvider = ({ children, currency = "₴" }) => {
         discount: promo.discount,
         type: promo.type,
       });
-      return { success: true, message: `Промокод ${normalized} застосовано!` };
+      return { success: true, message: `Promo code ${normalized} applied!` };
     }
 
     return {
       success: false,
-      message: "Невірний промокод. Спробуйте SALE10, SAVE50 або WELCOME.",
+      message: "Invalid promo code. Try SALE10, SAVE50, or WELCOME.",
     };
   }, []);
 

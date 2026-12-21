@@ -1,9 +1,9 @@
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
+import { Truck } from "lucide-react";
 import { useCart } from "../../hooks/useCart";
 import { useToast } from "../../hooks/useToast";
-import { Truck } from "lucide-react";
 import useScrollLock from "../../hooks/useScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import CartItemCompact from "./CartItemCompact";
@@ -11,6 +11,7 @@ import "./CartSidePanel.scss";
 
 const CartSidePanel = ({ isOpen, onClose }) => {
   const navigate = useNavigate();
+  const toast = useToast();
   const {
     items,
     updateQty,
@@ -23,14 +24,18 @@ const CartSidePanel = ({ isOpen, onClose }) => {
     removePromoCode,
   } = useCart();
 
-  const toast = useToast();
   const [promoInput, setPromoInput] = useState("");
   const [promoMessage, setPromoMessage] = useState({ text: "", type: "" });
+  const [promoLoading, setPromoLoading] = useState(false);
   const panelRef = useRef(null);
   const closeButtonRef = useRef(null);
 
   useScrollLock(isOpen);
-  useFocusTrap(panelRef, { isActive: isOpen, onClose, autoFocusRef: closeButtonRef });
+  useFocusTrap(panelRef, {
+    isActive: isOpen,
+    onClose,
+    autoFocusRef: closeButtonRef,
+  });
 
   const handleOverlayClick = (e) => {
     if (e.target === e.currentTarget) {
@@ -38,13 +43,11 @@ const CartSidePanel = ({ isOpen, onClose }) => {
     }
   };
 
-  const [promoLoading, setPromoLoading] = useState(false);
-
   const handlePromoSubmit = async (e) => {
     e.preventDefault();
 
     if (!promoInput.trim()) {
-      setPromoMessage({ text: "Введіть промокод", type: "error" });
+      setPromoMessage({ text: "Enter a promo code", type: "error" });
       return;
     }
 
@@ -81,7 +84,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
       >
         <div className="cart-side-panel__header">
           <h2 id="cart-panel-title" className="cart-side-panel__title">
-            Кошик
+            Cart
             {totals.itemsCount > 0 && (
               <span className="cart-side-panel__count">
                 ({totals.itemsCount})
@@ -92,7 +95,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
             ref={closeButtonRef}
             className="cart-side-panel__close"
             onClick={onClose}
-            aria-label="Закрити кошик"
+            aria-label="Close cart"
             type="button"
           >
             <svg
@@ -136,9 +139,9 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                   strokeLinecap="round"
                 />
               </svg>
-              <p className="cart-side-panel__empty-text">Ваш кошик порожній</p>
+              <p className="cart-side-panel__empty-text">Your cart is empty</p>
               <p className="cart-side-panel__empty-subtext">
-                Додайте товари з каталогу
+                Browse the catalog to add items
               </p>
             </div>
           ) : (
@@ -147,13 +150,15 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                 <div className="cart-side-panel__shipping-header">
                   <Truck size={16} className="cart-side-panel__shipping-icon" />
                   {totals.hasFreeShipping ? (
-                    <span>Ви отримали безкоштовну доставку!</span>
+                    <span>You unlocked free shipping!</span>
                   ) : (
                     <span>
-                      До безкоштовної доставки ще{" "}
+                      Add{" "}
                       <strong>
-                        {totals.freeShippingRemaining.toLocaleString("uk-UA")} {currency}
-                      </strong>
+                        {currency}
+                        {totals.freeShippingRemaining.toLocaleString("en-US")}
+                      </strong>{" "}
+                      more for free shipping
                     </span>
                   )}
                 </div>
@@ -195,7 +200,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                             ? "cart-side-panel__promo-input--success"
                             : ""
                         }`}
-                        placeholder="ПРОМОКОД (WELCOME)"
+                        placeholder="PROMO CODE (WELCOME)"
                         value={promoInput}
                         onChange={(e) => {
                           const value = e.target.value
@@ -203,7 +208,6 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                             .replace(/[^A-Z0-9]/g, "");
                           if (value.length <= 16) {
                             setPromoInput(value);
-
                             if (promoMessage.text) {
                               setPromoMessage({ text: "", type: "" });
                             }
@@ -219,7 +223,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                             setPromoInput("");
                             setPromoMessage({ text: "", type: "" });
                           }}
-                          aria-label="Очистити промокод"
+                          aria-label="Clear promo code"
                         >
                           <svg
                             width="16"
@@ -243,7 +247,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                       className="cart-side-panel__promo-button"
                       disabled={promoInput.trim().length < 3 || promoLoading}
                     >
-                      {promoLoading ? "Перевірка..." : "Застосувати"}
+                      {promoLoading ? "Checking..." : "Apply"}
                     </button>
                   </form>
                 ) : (
@@ -262,6 +266,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                     <button
                       className="cart-side-panel__promo-remove"
                       onClick={handleRemovePromo}
+                      aria-label="Remove promo code"
                       type="button"
                     >
                       <svg
@@ -297,26 +302,26 @@ const CartSidePanel = ({ isOpen, onClose }) => {
           <div className="cart-side-panel__footer">
             <div className="cart-side-panel__totals">
               <div className="cart-side-panel__total-row">
-                <span>Проміжний підсумок:</span>
+                <span>Subtotal:</span>
                 <span>
                   {currency}
-                  {totals.subtotal.toLocaleString("uk-UA")}
+                  {totals.subtotal.toLocaleString("en-US")}
                 </span>
               </div>
               {totals.discount > 0 && (
                 <div className="cart-side-panel__total-row cart-side-panel__total-row--discount">
-                  <span>Знижка:</span>
+                  <span>Discount:</span>
                   <span>
                     -{currency}
-                    {totals.discount.toLocaleString("uk-UA")}
+                    {totals.discount.toLocaleString("en-US")}
                   </span>
                 </div>
               )}
               <div className="cart-side-panel__total-row cart-side-panel__total-row--final">
-                <span>Разом:</span>
+                <span>Total:</span>
                 <span>
                   {currency}
-                  {totals.total.toLocaleString("uk-UA")}
+                  {totals.total.toLocaleString("en-US")}
                 </span>
               </div>
             </div>
@@ -329,7 +334,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
               }}
               type="button"
             >
-              Оформити замовлення
+              Proceed to Checkout
             </button>
 
             <button
@@ -337,13 +342,13 @@ const CartSidePanel = ({ isOpen, onClose }) => {
               onClick={clearCart}
               type="button"
             >
-              Очистити кошик
+              Clear Cart
             </button>
           </div>
         )}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 };
 

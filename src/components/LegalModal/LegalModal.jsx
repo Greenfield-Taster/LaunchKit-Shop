@@ -10,22 +10,18 @@ const termsContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">1</span>
-        Загальні положення
+        General Terms
       </h3>
       <div className="legal-modal__text">
         <p>
-          Цей документ є офіційною публічною пропозицією (офертою) інтернет-магазину
-          «My Shop» (далі — Продавець) щодо укладення договору купівлі-продажу
-          товарів дистанційним способом.
+          These Terms of Service govern purchases and use of the{" "}
+          <strong>{STORE_INFO.name}</strong> online storefront (the
+          &ldquo;Seller&rdquo;).
         </p>
         <p>
-          Оформлення замовлення на сайті означає повну та безумовну згоду Покупця
-          з усіма умовами цієї оферти відповідно до ст. 642 Цивільного кодексу
-          України.
-        </p>
-        <p>
-          Продавець залишає за собою право вносити зміни до цих Умов без
-          попереднього повідомлення. Актуальна версія завжди доступна на сайті.
+          By placing an order on this website, you agree to be bound by these
+          Terms. We reserve the right to update these Terms at any time; the
+          latest version is always published on this site.
         </p>
       </div>
     </section>
@@ -33,23 +29,21 @@ const termsContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">2</span>
-        Оформлення замовлення
+        Orders &amp; Pricing
       </h3>
       <div className="legal-modal__text">
-        <p>Замовлення можна оформити наступними способами:</p>
+        <p>Orders can be placed:</p>
         <ul>
-          <li>Через кошик на сайті — цілодобово</li>
-          <li>За телефоном: {STORE_INFO.phonesFormatted[0]} ({STORE_INFO.schedule})</li>
-          <li>Через месенджери (Telegram)</li>
+          <li>Online through our website cart — 24/7</li>
+          <li>
+            By phone: {STORE_INFO.phonesFormatted[0]} ({STORE_INFO.schedule})
+          </li>
+          <li>By email: {STORE_INFO.email}</li>
         </ul>
         <p>
-          Після оформлення замовлення менеджер зв'яжеться з вами для підтвердження
-          протягом робочого дня. Ціни на сайті є актуальними на момент оформлення
-          замовлення та можуть змінюватися без попереднього повідомлення.
-        </p>
-        <p>
-          Продавець має право відмовити у виконанні замовлення, якщо товар
-          відсутній на складі або виникли обставини, що унеможливлюють виконання.
+          Displayed prices apply at the time of checkout. If an item becomes
+          unavailable, our support team will contact you promptly to offer an
+          alternative or a full refund.
         </p>
       </div>
     </section>
@@ -57,42 +51,38 @@ const termsContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">3</span>
-        Оплата
+        Payment Methods
       </h3>
       <div className="legal-modal__text">
-        <p>Доступні способи оплати:</p>
+        <p>Supported payment methods include:</p>
         <ul>
-          <li>Оплата при отриманні (готівка або картка)</li>
-          <li>Онлайн-оплата банківською карткою (Visa / MasterCard)</li>
-          <li>Google Pay / Apple Pay</li>
-          <li>Безготівковий розрахунок для юридичних осіб (за рахунком)</li>
+          <li>Credit or debit card online (Visa / Mastercard)</li>
+          <li>Apple Pay and Google Pay</li>
+          <li>Pay on delivery (cash or card)</li>
+          <li>Bank invoice transfer for business customers</li>
         </ul>
-        <p>
-          При оплаті на пошті може стягуватися комісія перевізника. Рахунок для
-          юридичних осіб надсилається на email протягом 1 робочого дня.
-        </p>
       </div>
     </section>
 
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">4</span>
-        Доставка
+        Shipping &amp; Pickup
       </h3>
       <div className="legal-modal__text">
-        <p>Ми здійснюємо доставку по всій території України через:</p>
+        <p>Available delivery options:</p>
         <ul>
-          <li>Нова Пошта — відділення та поштомати</li>
-          <li>Delivery — відділення</li>
-          <li>SAT — відділення</li>
-          <li>Кур'єрська доставка — в межах м. Київ</li>
-          <li>Самовивіз — зі складу за адресою: {STORE_INFO.pickupAddress}</li>
+          <li>Standard Ground Shipping (3–5 business days)</li>
+          <li>Express Courier Delivery (1–2 business days)</li>
+          <li>Parcel Locker Pickup</li>
+          <li>
+            Free Store Pickup at{" "}
+            {STORE_INFO.pickupAddress || STORE_INFO.address}
+          </li>
         </ul>
         <p>
-          Орієнтовний термін доставки — 1-5 робочих днів залежно від регіону та
-          обраної служби доставки. Вартість доставки розраховується за тарифами
-          відповідного перевізника. Безкоштовна доставка при замовленні від 8 000 грн
-          (Нова Пошта, кур'єр) або від 13 000 грн (інші перевізники).
+          Orders meeting the free-shipping threshold qualify for complimentary
+          standard or express delivery.
         </p>
       </div>
     </section>
@@ -100,27 +90,17 @@ const termsContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">5</span>
-        Повернення та обмін
+        Returns &amp; Warranty
       </h3>
       <div className="legal-modal__text">
         <p>
-          Відповідно до Закону України «Про захист прав споживачів», ви маєте
-          право повернути або обміняти товар належної якості протягом 14 днів з
-          моменту отримання за умови:
-        </p>
-        <ul>
-          <li>Збережено товарний вигляд, споживчі властивості та упаковку</li>
-          <li>Наявний документ, що підтверджує покупку</li>
-          <li>Товар не був у використанні</li>
-        </ul>
-        <p>
-          Доставка товару при поверненні здійснюється за рахунок Покупця.
-          Повернення коштів відбувається протягом 7 робочих днів з моменту
-          отримання повернутого товару.
+          Unused items in original condition and packaging may be returned or
+          exchanged within 30 days of delivery. Refunds are issued within 5–7
+          business days after receiving the returned item.
         </p>
         <p>
-          У разі виявлення виробничого браку — повернення та обмін за рахунок
-          Продавця.
+          All products carry a manufacturer warranty of 12 to 36 months against
+          defects in materials and workmanship.
         </p>
       </div>
     </section>
@@ -128,54 +108,15 @@ const termsContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">6</span>
-        Гарантія
+        Contact Information
       </h3>
       <div className="legal-modal__text">
-        <p>
-          Гарантійний строк на товари вказується на сторінці кожного товару та
-          може становити від 12 до 60 місяців залежно від виробника та моделі.
-        </p>
-        <p>Гарантія не поширюється на:</p>
+        <p>{STORE_INFO.name}</p>
         <ul>
-          <li>Механічні пошкодження, нанесені після отримання товару</li>
-          <li>Пошкодження внаслідок неправильної експлуатації або зберігання</li>
-          <li>Природне зношення матеріалів при тривалому використанні</li>
-        </ul>
-      </div>
-    </section>
-
-    <section className="legal-modal__section">
-      <h3 className="legal-modal__section-title">
-        <span className="legal-modal__section-number">7</span>
-        Відповідальність
-      </h3>
-      <div className="legal-modal__text">
-        <p>
-          Продавець не несе відповідальності за шкоду, заподіяну внаслідок
-          неправильного використання товару. Продавець не відповідає за затримки
-          доставки, спричинені діями третіх осіб (служб доставки) або обставинами
-          непереборної сили.
-        </p>
-        <p>
-          Усі спори вирішуються шляхом переговорів. У разі неможливості
-          досягнення згоди — у судовому порядку відповідно до чинного
-          законодавства України.
-        </p>
-      </div>
-    </section>
-
-    <section className="legal-modal__section">
-      <h3 className="legal-modal__section-title">
-        <span className="legal-modal__section-number">8</span>
-        Контактна інформація
-      </h3>
-      <div className="legal-modal__text">
-        <p>Інтернет-магазин «{STORE_INFO.name}»</p>
-        <ul>
-          <li>Адреса: {STORE_INFO.address}</li>
-          <li>Телефон: {STORE_INFO.phonesFormatted[0]}</li>
+          <li>Address: {STORE_INFO.address}</li>
+          <li>Phone: {STORE_INFO.phonesFormatted[0]}</li>
           <li>Email: {STORE_INFO.email}</li>
-          <li>Графік роботи: {STORE_INFO.schedule}</li>
+          <li>Hours: {STORE_INFO.schedule}</li>
         </ul>
       </div>
     </section>
@@ -187,19 +128,13 @@ const privacyContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">1</span>
-        Загальні положення
+        Overview
       </h3>
       <div className="legal-modal__text">
         <p>
-          Ця Політика конфіденційності визначає порядок збору, зберігання,
-          обробки та захисту персональних даних користувачів інтернет-магазину
-          «My Shop» відповідно до Закону України «Про захист персональних
-          даних».
-        </p>
-        <p>
-          Використовуючи сайт та надаючи свої персональні дані, ви підтверджуєте
-          згоду з умовами цієї Політики. Якщо ви не погоджуєтесь з будь-яким
-          пунктом — просимо утриматися від використання сайту.
+          This Privacy Policy explains how <strong>{STORE_INFO.name}</strong>{" "}
+          collects, uses, and safeguards personal information when you browse or
+          make a purchase on our store.
         </p>
       </div>
     </section>
@@ -207,20 +142,17 @@ const privacyContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">2</span>
-        Дані, що збираються
+        Information We Collect
       </h3>
       <div className="legal-modal__text">
-        <p>Ми збираємо наступні персональні дані:</p>
         <ul>
-          <li>Ім'я та прізвище</li>
-          <li>Номер телефону</li>
-          <li>Адреса електронної пошти</li>
-          <li>Інформація про замовлення (склад, спосіб доставки, спосіб оплати)</li>
+          <li>Full name</li>
+          <li>Phone number and email address</li>
+          <li>Shipping address and order details</li>
         </ul>
         <p>
-          Ми не збираємо та не зберігаємо платіжні дані (номери банківських
-          карток, CVV-коди). Оплата обробляється безпосередньо платіжними
-          системами.
+          We never store full payment card numbers or CVV codes on our servers;
+          payments are processed directly by certified payment providers.
         </p>
       </div>
     </section>
@@ -228,20 +160,18 @@ const privacyContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">3</span>
-        Цілі обробки даних
+        How We Use Your Data
       </h3>
       <div className="legal-modal__text">
-        <p>Персональні дані використовуються для:</p>
         <ul>
-          <li>Оформлення та виконання замовлень</li>
-          <li>Зв'язку з клієнтом щодо замовлення</li>
-          <li>Надсилання інформації про статус замовлення</li>
-          <li>Покращення якості обслуговування</li>
-          <li>Виконання вимог законодавства України</li>
+          <li>Fulfilling and delivering your orders</li>
+          <li>Sending order confirmations and shipping updates</li>
+          <li>Providing customer support and handling warranty requests</li>
         </ul>
         <p>
-          Ми не використовуємо ваші дані для розсилки рекламних матеріалів без
-          вашої окремої згоди.
+          We never sell your personal information to third parties. Data is
+          shared strictly with shipping carriers and payment processors required
+          to complete your order.
         </p>
       </div>
     </section>
@@ -249,104 +179,18 @@ const privacyContent = (
     <section className="legal-modal__section">
       <h3 className="legal-modal__section-title">
         <span className="legal-modal__section-number">4</span>
-        Захист даних
+        Your Rights &amp; Contact
       </h3>
       <div className="legal-modal__text">
         <p>
-          Ми вживаємо всіх необхідних організаційних та технічних заходів для
-          захисту персональних даних від несанкціонованого доступу, зміни,
-          розкриття чи знищення.
-        </p>
-        <p>
-          Дані передаються через захищене з'єднання (SSL/TLS). Доступ до
-          персональних даних мають лише уповноважені працівники, які зобов'язані
-          зберігати конфіденційність.
-        </p>
-      </div>
-    </section>
-
-    <section className="legal-modal__section">
-      <h3 className="legal-modal__section-title">
-        <span className="legal-modal__section-number">5</span>
-        Передача третім особам
-      </h3>
-      <div className="legal-modal__text">
-        <p>
-          Ваші персональні дані можуть бути передані третім особам виключно у
-          таких випадках:
-        </p>
-        <ul>
-          <li>
-            Службам доставки (Нова Пошта, Delivery, SAT) — для
-            здійснення доставки замовлення
-          </li>
-          <li>Платіжним системам — для обробки оплати</li>
-          <li>
-            Державним органам — за офіційним запитом відповідно до законодавства
-            України
-          </li>
-        </ul>
-        <p>
-          Ми не продаємо та не передаємо ваші дані третім особам у комерційних
-          цілях.
-        </p>
-      </div>
-    </section>
-
-    <section className="legal-modal__section">
-      <h3 className="legal-modal__section-title">
-        <span className="legal-modal__section-number">6</span>
-        Права користувача
-      </h3>
-      <div className="legal-modal__text">
-        <p>Ви маєте право:</p>
-        <ul>
-          <li>Отримати інформацію про ваші персональні дані, що зберігаються</li>
-          <li>Вимагати виправлення неточних або неповних даних</li>
-          <li>Вимагати видалення ваших персональних даних</li>
-          <li>Відкликати згоду на обробку персональних даних</li>
-        </ul>
-        <p>
-          Для реалізації цих прав зверніться до нас за контактами, зазначеними
-          нижче.
-        </p>
-      </div>
-    </section>
-
-    <section className="legal-modal__section">
-      <h3 className="legal-modal__section-title">
-        <span className="legal-modal__section-number">7</span>
-        Cookie-файли
-      </h3>
-      <div className="legal-modal__text">
-        <p>
-          Сайт використовує cookie-файли для забезпечення коректної роботи,
-          збереження налаштувань користувача та аналізу відвідуваності.
-        </p>
-        <p>
-          Ви можете налаштувати свій браузер для блокування cookie-файлів, проте
-          це може вплинути на функціональність сайту.
-        </p>
-      </div>
-    </section>
-
-    <section className="legal-modal__section">
-      <h3 className="legal-modal__section-title">
-        <span className="legal-modal__section-number">8</span>
-        Контактна інформація
-      </h3>
-      <div className="legal-modal__text">
-        <p>
-          З питань щодо обробки персональних даних звертайтесь:
+          You may request access to, correction of, or deletion of your personal
+          data at any time by contacting us:
         </p>
         <ul>
           <li>Email: {STORE_INFO.email}</li>
-          <li>Телефон: {STORE_INFO.phonesFormatted[0]}</li>
-          <li>Адреса: {STORE_INFO.address}</li>
+          <li>Phone: {STORE_INFO.phonesFormatted[0]}</li>
+          <li>Address: {STORE_INFO.address}</li>
         </ul>
-        <p>
-          Ми розглянемо ваше звернення протягом 10 робочих днів.
-        </p>
       </div>
     </section>
   </>
@@ -354,12 +198,12 @@ const privacyContent = (
 
 const MODAL_CONFIG = {
   terms: {
-    title: "Умови використання",
+    title: "Terms of Service",
     icon: FileText,
     content: termsContent,
   },
   privacy: {
-    title: "Політика конфіденційності",
+    title: "Privacy Policy",
     icon: Shield,
     content: privacyContent,
   },
@@ -394,19 +238,17 @@ const LegalModal = ({ isOpen, onClose, type = "terms" }) => {
           <button
             className="legal-modal__close"
             onClick={onClose}
-            aria-label="Закрити"
+            aria-label="Close"
           >
             <X size={24} />
           </button>
         </div>
 
-        <div className="legal-modal__content">
-          {config.content}
-        </div>
+        <div className="legal-modal__content">{config.content}</div>
 
         <div className="legal-modal__footer">
           <button className="legal-modal__button" onClick={onClose}>
-            Закрити
+            Close
           </button>
         </div>
       </div>

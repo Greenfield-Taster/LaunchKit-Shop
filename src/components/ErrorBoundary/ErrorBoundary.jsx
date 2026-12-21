@@ -31,11 +31,11 @@ class ErrorBoundary extends React.Component {
           <div className="error-boundary__icon">
             <AlertTriangle size={48} />
           </div>
-          <h2 className="error-boundary__title">Щось пішло не так</h2>
+          <h2 className="error-boundary__title">Something went wrong</h2>
           <p className="error-boundary__text">
-            На сторінці сталася непередбачена помилка.
+            An unexpected error occurred while rendering this page.
             <br />
-            Спробуйте перезавантажити сторінку або поверніться на головну.
+            Try reloading the page or returning to the home page.
           </p>
           <div className="error-boundary__actions">
             <button
@@ -43,14 +43,14 @@ class ErrorBoundary extends React.Component {
               onClick={this.handleReload}
             >
               <RefreshCw size={18} />
-              <span>Перезавантажити</span>
+              <span>Reload Page</span>
             </button>
             <button
               className="error-boundary__btn error-boundary__btn--outline"
               onClick={this.handleGoHome}
             >
               <Home size={18} />
-              <span>На головну</span>
+              <span>Go Home</span>
             </button>
           </div>
         </div>

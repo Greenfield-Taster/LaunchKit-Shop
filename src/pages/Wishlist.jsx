@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useWishlist } from "../hooks/useWishlist";
 import { Heart, Trash2, ArrowRight } from "lucide-react";
+import { useWishlist } from "../hooks/useWishlist";
 import ProductCard from "../components/ProductCard/ProductCard";
 import ConfirmModal from "../components/ConfirmModal/ConfirmModal";
 import usePageMeta from "../hooks/usePageMeta";
@@ -30,16 +30,12 @@ const Wishlist = () => {
           <div className="wishlist-header__content">
             <h1 className="wishlist-header__title">
               <Heart size={40} />
-              Список бажань
+              Wishlist
             </h1>
             {wishlist.length > 0 && (
               <p className="wishlist-header__subtitle">
-                У вашому списку {wishlist.length}{" "}
-                {wishlist.length === 1
-                  ? "товар"
-                  : wishlist.length < 5
-                  ? "товари"
-                  : "товарів"}
+                {wishlist.length} saved{" "}
+                {wishlist.length === 1 ? "item" : "items"}
               </p>
             )}
           </div>
@@ -47,10 +43,10 @@ const Wishlist = () => {
             <button
               className="btn btn-outline btn-sm"
               onClick={handleClearAll}
-              title="Очистити список"
+              title="Clear wishlist"
             >
               <Trash2 size={16} />
-              <span>Очистити все</span>
+              <span>Clear All</span>
             </button>
           )}
         </div>
@@ -60,17 +56,15 @@ const Wishlist = () => {
             <div className="wishlist-empty__icon">
               <Heart size={80} />
             </div>
-            <h2 className="wishlist-empty__title">
-              Ваш список бажань порожній
-            </h2>
+            <h2 className="wishlist-empty__title">Your wishlist is empty</h2>
             <p className="wishlist-empty__text">
-              Додайте товари, які вам сподобались, натиснувши на іконку серця
+              Save items you love by clicking the heart icon on any product card
             </p>
             <button
               className="btn btn-primary"
               onClick={() => navigate("/catalog")}
             >
-              Перейти до каталогу
+              Browse Catalog
               <ArrowRight size={20} />
             </button>
           </div>
@@ -85,13 +79,13 @@ const Wishlist = () => {
         {wishlist.length > 0 && (
           <div className="wishlist-actions">
             <p className="wishlist-actions__text">
-              Не впевнені? Продовжуйте покупки та додавайте більше товарів
+              Looking for more? Explore our latest arrivals in the catalog
             </p>
             <button
               className="btn btn-outline"
               onClick={() => navigate("/catalog")}
             >
-              Продовжити покупки
+              Continue Shopping
             </button>
           </div>
         )}
@@ -101,10 +95,10 @@ const Wishlist = () => {
         isOpen={showClearConfirm}
         onClose={() => setShowClearConfirm(false)}
         onConfirm={handleConfirmClear}
-        title="Очистити список бажань?"
-        message="Ви впевнені, що хочете видалити всі товари зі списку бажань? Цю дію не можна буде скасувати."
-        confirmText="Очистити"
-        cancelText="Скасувати"
+        title="Clear wishlist?"
+        message="Are you sure you want to remove all saved items from your wishlist? This action cannot be undone."
+        confirmText="Clear All"
+        cancelText="Cancel"
       />
     </div>
   );

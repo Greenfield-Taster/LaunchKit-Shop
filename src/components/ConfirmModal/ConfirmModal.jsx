@@ -3,7 +3,7 @@ import useScrollLock from "../../hooks/useScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import "./ConfirmModal.scss";
 
-const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Так", cancelText = "Скасувати" }) => {
+const ConfirmModal = ({ isOpen, onClose, onConfirm, title, message, confirmText = "Confirm", cancelText = "Cancel" }) => {
   const containerRef = useRef(null);
 
   useScrollLock(isOpen);

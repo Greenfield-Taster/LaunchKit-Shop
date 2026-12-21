@@ -3,10 +3,16 @@ import { useEffect, useRef } from "react";
 const FOCUSABLE_SELECTOR =
   'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
-const useFocusTrap = (containerRef, { isActive = true, onClose, autoFocusRef } = {}) => {
+const useFocusTrap = (
+  containerRef,
+  { isActive = true, onClose, autoFocusRef } = {},
+) => {
   const previousFocusRef = useRef(null);
   const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!isActive) return;
@@ -30,10 +36,10 @@ const useFocusTrap = (containerRef, { isActive = true, onClose, autoFocusRef } =
 
         if (e.shiftKey && document.activeElement === firstElement) {
           e.preventDefault();
-          lastElement.focus();
+          lastElement?.focus();
         } else if (!e.shiftKey && document.activeElement === lastElement) {
           e.preventDefault();
-          firstElement.focus();
+          firstElement?.focus();
         }
       }
     };

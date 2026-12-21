@@ -1,43 +1,43 @@
-import React, { useState, useRef } from 'react';
-import { useAuth } from '../../hooks/useAuth';
-import useScrollLock from '../../hooks/useScrollLock';
-import useFocusTrap from '../../hooks/useFocusTrap';
-import LegalModal from '../LegalModal/LegalModal';
-import './SideAuthPanel.scss';
+import React, { useState, useRef } from "react";
+import { useAuth } from "../../hooks/useAuth";
+import useScrollLock from "../../hooks/useScrollLock";
+import useFocusTrap from "../../hooks/useFocusTrap";
+import LegalModal from "../LegalModal/LegalModal";
+import "./SideAuthPanel.scss";
 
 const SideAuthPanel = ({ isOpen = false, onClose }) => {
   const panelRef = useRef(null);
   const closeButtonRef = useRef(null);
-  const [authStep, setAuthStep] = useState('phone');
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [code, setCode] = useState(['', '', '', '', '', '']);
-  const [error, setError] = useState('');
+  const [authStep, setAuthStep] = useState("phone");
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [code, setCode] = useState(["", "", "", "", "", ""]);
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [legalModal, setLegalModal] = useState({ isOpen: false, type: 'terms' });
+  const [legalModal, setLegalModal] = useState({ isOpen: false, type: "terms" });
 
   const { sendCode, login, loginWithGoogle, demoCode } = useAuth();
 
   const handleAutofillDemoCode = () => {
     if (!demoCode || demoCode.length !== 6) return;
-    setError('');
-    setCode(demoCode.split(''));
+    setError("");
+    setCode(demoCode.split(""));
   };
 
   const handlePhoneChange = (e) => {
-    setError('');
-    const value = e.target.value.replace(/\D/g, '');
-    if (value.length <= 9) {
+    setError("");
+    const value = e.target.value.replace(/\D/g, "");
+    if (value.length <= 10) {
       setPhoneNumber(value);
     }
   };
 
   const handleCodeChange = (index, value) => {
-    const digits = value.replace(/\D/g, '');
-    setError('');
+    const digits = value.replace(/\D/g, "");
+    setError("");
 
     if (!digits) {
       const newCode = [...code];
-      newCode[index] = '';
+      newCode[index] = "";
       setCode(newCode);
       return;
     }
@@ -66,11 +66,11 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
 
   const handleCodePaste = (e) => {
     e.preventDefault();
-    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
     if (!pasted) return;
 
-    setError('');
-    const newCode = ['', '', '', '', '', ''];
+    setError("");
+    const newCode = ["", "", "", "", "", ""];
     for (let i = 0; i < pasted.length; i++) {
       newCode[i] = pasted[i];
     }
@@ -82,13 +82,13 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
   };
 
   const handleCodeKeyDown = (index, e) => {
-    if (e.key === 'Backspace' && !code[index] && index > 0) {
+    if (e.key === "Backspace" && !code[index] && index > 0) {
       const prevInput = document.getElementById(`code-${index - 1}`);
       if (prevInput) prevInput.focus();
     }
-    if (e.key === 'Enter') {
+    if (e.key === "Enter") {
       e.preventDefault();
-      const fullCode = code.join('');
+      const fullCode = code.join("");
       if (fullCode.length === 6 && !isSubmitting) {
         handleSubmitCode();
       }
@@ -96,24 +96,24 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
   };
 
   const handleResendCode = async () => {
-    setError('');
-    setCode(['', '', '', '', '', '']);
+    setError("");
+    setCode(["", "", "", "", "", ""]);
     setIsSubmitting(true);
 
-    const result = await sendCode('0' + phoneNumber);
+    const result = await sendCode(`+1${phoneNumber}`);
 
     setIsSubmitting(false);
 
     if (result.success) {
-      const firstInput = document.getElementById('code-0');
+      const firstInput = document.getElementById("code-0");
       if (firstInput) firstInput.focus();
     } else {
-      setError(result.error || 'Помилка відправки коду');
+      setError(result.error || "Failed to send verification code");
     }
   };
 
   const handleGoogleAuth = async () => {
-    setError('');
+    setError("");
     setIsSubmitting(true);
     const result = await loginWithGoogle();
     setIsSubmitting(false);
@@ -121,35 +121,35 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
       onClose();
       resetForm();
     } else {
-      setError(result.error || 'Помилка авторизації через Google');
+      setError(result.error || "Google sign-in failed");
     }
   };
 
   const handleSubmitPhone = async () => {
-    if (phoneNumber.length !== 9) return;
+    if (phoneNumber.length < 10) return;
 
-    setError('');
+    setError("");
     setIsSubmitting(true);
 
-    const result = await sendCode('0' + phoneNumber);
+    const result = await sendCode(`+1${phoneNumber}`);
 
     setIsSubmitting(false);
 
     if (result.success) {
-      setAuthStep('code');
+      setAuthStep("code");
     } else {
-      setError(result.error || 'Помилка відправки коду');
+      setError(result.error || "Failed to send verification code");
     }
   };
 
   const handleSubmitCode = async () => {
-    const fullCode = code.join('');
+    const fullCode = code.join("");
     if (fullCode.length !== 6) return;
 
-    setError('');
+    setError("");
     setIsSubmitting(true);
 
-    const result = await login('0' + phoneNumber, fullCode);
+    const result = await login(`+1${phoneNumber}`, fullCode);
 
     setIsSubmitting(false);
 
@@ -157,21 +157,21 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
       onClose();
       resetForm();
     } else {
-      setError(result.error || 'Невірний код');
+      setError(result.error || "Invalid verification code");
     }
   };
 
   const handleBackToPhone = () => {
-    setAuthStep('phone');
-    setCode(['', '', '', '', '', '']);
-    setError('');
+    setAuthStep("phone");
+    setCode(["", "", "", "", "", ""]);
+    setError("");
   };
 
   const resetForm = () => {
-    setAuthStep('phone');
-    setPhoneNumber('');
-    setCode(['', '', '', '', '', '']);
-    setError('');
+    setAuthStep("phone");
+    setPhoneNumber("");
+    setCode(["", "", "", "", "", ""]);
+    setError("");
     setIsSubmitting(false);
   };
 
@@ -181,27 +181,31 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
   };
 
   useScrollLock(isOpen);
-  useFocusTrap(panelRef, { isActive: isOpen, onClose: handleClose, autoFocusRef: closeButtonRef });
+  useFocusTrap(panelRef, {
+    isActive: isOpen,
+    onClose: handleClose,
+    autoFocusRef: closeButtonRef,
+  });
 
   return (
     <>
       <div
-        className={`auth-backdrop ${isOpen ? 'active' : ''}`}
+        className={`auth-backdrop ${isOpen ? "active" : ""}`}
         onClick={handleClose}
         aria-hidden="true"
       />
 
       <aside
-        className={`side-auth-panel ${isOpen ? 'open' : ''}`}
+        className={`side-auth-panel ${isOpen ? "open" : ""}`}
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Авторизація"
+        aria-label="Sign in"
       >
         <button
           className="close-btn"
           onClick={handleClose}
-          aria-label="Закрити"
+          aria-label="Close"
           type="button"
           ref={closeButtonRef}
         >
@@ -216,12 +220,12 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
         </button>
 
         <div className="auth-header">
-          <div className="logo-icon">{'\uD83D\uDED2'}</div>
-          <h2 className="auth-title">Вітаємо</h2>
+          <div className="logo-icon">{"\uD83D\uDED2"}</div>
+          <h2 className="auth-title">Welcome</h2>
           <p className="auth-subtitle">
-            {authStep === 'phone'
-              ? 'Увійдіть або створіть акаунт'
-              : 'Введіть код з SMS'}
+            {authStep === "phone"
+              ? "Sign in or create an account"
+              : "Enter the 6-digit SMS code"}
           </p>
         </div>
 
@@ -245,27 +249,31 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
             </div>
           )}
 
-          {authStep === 'phone' ? (
+          {authStep === "phone" ? (
             <>
               <div className="input-group">
                 <label htmlFor="phone" className="input-label">
-                  Номер телефону
+                  Phone Number
                 </label>
                 <div className="phone-input-wrapper">
-                  <span className="phone-prefix">+380</span>
+                  <span className="phone-prefix">+1</span>
                   <input
                     type="tel"
                     id="phone"
                     className="input-field phone-input"
-                    placeholder="XX XXX XX XX"
+                    placeholder="555 123 4567"
                     value={phoneNumber}
                     onChange={handlePhoneChange}
                     onKeyDown={(e) => {
-                      if (e.key === 'Enter' && phoneNumber.length === 9 && !isSubmitting) {
+                      if (
+                        e.key === "Enter" &&
+                        phoneNumber.length === 10 &&
+                        !isSubmitting
+                      ) {
                         handleSubmitPhone();
                       }
                     }}
-                    maxLength={9}
+                    maxLength={10}
                     autoComplete="tel"
                     disabled={isSubmitting}
                   />
@@ -275,10 +283,10 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
               <button
                 className="btn btn-primary"
                 onClick={handleSubmitPhone}
-                disabled={phoneNumber.length !== 9 || isSubmitting}
+                disabled={phoneNumber.length !== 10 || isSubmitting}
                 type="button"
               >
-                <span>{isSubmitting ? 'Відправка...' : 'Отримати код'}</span>
+                <span>{isSubmitting ? "Sending..." : "Send Code"}</span>
                 {!isSubmitting && (
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                     <path
@@ -293,7 +301,7 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
               </button>
 
               <div className="divider">
-                <span>або</span>
+                <span>or</span>
               </div>
 
               <button
@@ -308,7 +316,7 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
                     fill="#4285F4"
                   />
                 </svg>
-                <span>Продовжити з Google</span>
+                <span>Continue with Google</span>
               </button>
             </>
           ) : (
@@ -328,33 +336,31 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
                     strokeLinejoin="round"
                   />
                 </svg>
-                <span>Назад</span>
+                <span>Back</span>
               </button>
 
               <div className="phone-display">
-                <span className="phone-display-label">Код надіслано на:</span>
-                <span className="phone-display-number">+380 {phoneNumber}</span>
+                <span className="phone-display-label">Code sent to:</span>
+                <span className="phone-display-number">+1 {phoneNumber}</span>
               </div>
 
               {demoCode && (
                 <div className="demo-code-banner">
                   <span>
-                    Демо-код: <strong>{demoCode}</strong>
+                    Demo code: <strong>{demoCode}</strong>
                   </span>
                   <button
                     type="button"
                     className="demo-code-banner__btn"
                     onClick={handleAutofillDemoCode}
                   >
-                    Підставити
+                    Autofill
                   </button>
                 </div>
               )}
 
               <div className="code-input-group">
-                <label className="input-label">
-                  Код підтвердження
-                </label>
+                <label className="input-label">Verification Code</label>
                 <div className="code-inputs">
                   {code.map((digit, idx) => (
                     <input
@@ -377,24 +383,24 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
               </div>
 
               <div className="resend-wrapper">
-                <span className="resend-text">Не отримали код?</span>
+                <span className="resend-text">Didn&apos;t receive a code?</span>
                 <button
                   className="resend-btn"
                   onClick={handleResendCode}
                   type="button"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? 'Відправка...' : 'Надіслати повторно'}
+                  {isSubmitting ? "Sending..." : "Resend"}
                 </button>
               </div>
 
               <button
                 className="btn btn-primary"
                 onClick={handleSubmitCode}
-                disabled={code.join('').length !== 6 || isSubmitting}
+                disabled={code.join("").length !== 6 || isSubmitting}
                 type="button"
               >
-                <span>{isSubmitting ? 'Перевірка...' : 'Підтвердити'}</span>
+                <span>{isSubmitting ? "Verifying..." : "Verify & Sign In"}</span>
                 {!isSubmitting && (
                   <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                     <path
@@ -413,21 +419,21 @@ const SideAuthPanel = ({ isOpen = false, onClose }) => {
 
         <div className="auth-footer">
           <p className="footer-text">
-            Продовжуючи, ви приймаєте наші{' '}
+            By continuing, you agree to our{" "}
             <button
               type="button"
               className="footer-link"
-              onClick={() => setLegalModal({ isOpen: true, type: 'terms' })}
+              onClick={() => setLegalModal({ isOpen: true, type: "terms" })}
             >
-              Умови використання
-            </button>
-            {' '}та{' '}
+              Terms of Service
+            </button>{" "}
+            and{" "}
             <button
               type="button"
               className="footer-link"
-              onClick={() => setLegalModal({ isOpen: true, type: 'privacy' })}
+              onClick={() => setLegalModal({ isOpen: true, type: "privacy" })}
             >
-              Політику конфіденційності
+              Privacy Policy
             </button>
           </p>
         </div>

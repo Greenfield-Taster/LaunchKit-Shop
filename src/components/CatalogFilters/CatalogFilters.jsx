@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { X } from "lucide-react";
 import CustomSelect from "../CustomSelect/CustomSelect";
 import "./CatalogFilters.scss";
@@ -11,42 +11,27 @@ const CatalogFilters = ({
   categories = [],
   maxPrice: dynamicMaxPrice,
   sortOptions = [
-    { value: "default", label: "За замовчуванням" },
-    { value: "price-asc", label: "Спочатку дешевші" },
-    { value: "price-desc", label: "Спочатку дорожчі" },
-    { value: "rating", label: "За рейтингом" },
-    { value: "discount", label: "За знижкою" },
-    { value: "name", label: "За назвою" },
-    { value: "newest", label: "Спочатку нові" },
+    { value: "default", label: "Featured" },
+    { value: "price-asc", label: "Price: Low to High" },
+    { value: "price-desc", label: "Price: High to Low" },
+    { value: "rating", label: "Top Rated" },
+    { value: "discount", label: "Biggest Discount" },
+    { value: "name", label: "Name: A–Z" },
+    { value: "newest", label: "Newest Arrivals" },
   ],
 }) => {
-  const MAX_PRICE = dynamicMaxPrice || 50000;
+  const MAX_PRICE = dynamicMaxPrice || 5000;
   const [draft, setDraft] = useState(params);
 
   const [priceInputs, setPriceInputs] = useState(() => {
-    const range = params.price ? params.price.split("-").map(Number) : [0, MAX_PRICE];
-    return { min: String(range[0]), max: String(range[1]) };
+    const range = params.price
+      ? params.price.split("-").map(Number)
+      : [0, MAX_PRICE];
+    return {
+      min: String(range[0]),
+      max: String(Math.min(range[1] || MAX_PRICE, MAX_PRICE)),
+    };
   });
-
-  useEffect(() => {
-    setDraft(params);
-    const range = params.price ? params.price.split("-").map(Number) : [0, MAX_PRICE];
-    setPriceInputs({ min: String(range[0]), max: String(range[1]) });
-  }, [params, MAX_PRICE]);
-
-  useEffect(() => {
-    if (!dynamicMaxPrice) return;
-    setDraft((prev) => {
-      const [min, max] = prev.price ? prev.price.split("-").map(Number) : [0, MAX_PRICE];
-      const clampedMax = Math.min(max, MAX_PRICE);
-      return { ...prev, price: `${min}-${clampedMax}` };
-    });
-    setPriceInputs((prev) => {
-      const max = parseInt(prev.max) || MAX_PRICE;
-      const clampedMax = Math.min(max, MAX_PRICE);
-      return { ...prev, max: String(clampedMax) };
-    });
-  }, [dynamicMaxPrice, MAX_PRICE]);
 
   const handleCategoryToggle = (value) => {
     setDraft((prev) => {
@@ -79,9 +64,20 @@ const CatalogFilters = ({
       [field]: value,
     }));
 
-    const numValue = value === "" ? (field === "min" ? 0 : MAX_PRICE) : parseInt(value);
-    const currentMin = field === "min" ? numValue : (priceInputs.min === "" ? 0 : parseInt(priceInputs.min));
-    const currentMax = field === "max" ? numValue : (priceInputs.max === "" ? MAX_PRICE : parseInt(priceInputs.max));
+    const numValue =
+      value === "" ? (field === "min" ? 0 : MAX_PRICE) : parseInt(value);
+    const currentMin =
+      field === "min"
+        ? numValue
+        : priceInputs.min === ""
+          ? 0
+          : parseInt(priceInputs.min);
+    const currentMax =
+      field === "max"
+        ? numValue
+        : priceInputs.max === ""
+          ? MAX_PRICE
+          : parseInt(priceInputs.max);
 
     setDraft((prev) => ({
       ...prev,
@@ -132,10 +128,10 @@ const CatalogFilters = ({
     <div className="catalog-filters">
       <div className="catalog-filters__header">
         <div className="catalog-filters__title-wrapper">
-          <h2 className="catalog-filters__title">Фільтри</h2>
+          <h2 className="catalog-filters__title">Filters</h2>
           {activeCount > 0 && (
             <button className="catalog-filters__reset" onClick={handleClear}>
-              Очистити все
+              Clear all
             </button>
           )}
         </div>
@@ -143,7 +139,7 @@ const CatalogFilters = ({
           <button
             className="catalog-filters__close"
             onClick={onClose}
-            aria-label="Закрити фільтри"
+            aria-label="Close filters"
           >
             <X size={24} />
           </button>
@@ -153,7 +149,7 @@ const CatalogFilters = ({
       <div className="catalog-filters__content">
         {categories.length > 0 && (
           <div className="filter-section">
-            <h3 className="filter-section__title">Категорія</h3>
+            <h3 className="filter-section__title">Category</h3>
             <div className="filter-section__checkboxes">
               {categories.map((cat) => {
                 const value = cat.value || cat.id || cat;
@@ -165,7 +161,7 @@ const CatalogFilters = ({
                       checked={draft.categories?.includes(value) || false}
                       onChange={() => handleCategoryToggle(value)}
                     />
-                    <span className="filter-checkbox__checkmark"></span>
+                    <span className="filter-checkbox__checkmark" />
                     <span className="filter-checkbox__label">{label}</span>
                   </label>
                 );
@@ -175,44 +171,48 @@ const CatalogFilters = ({
         )}
 
         <div className="filter-section">
-          <h3 className="filter-section__title">Ціна</h3>
+          <h3 className="filter-section__title">Price Range</h3>
           <div className="filter-section__price-inputs">
             <div className="filter-section__price-input-group">
-              <label>Від</label>
+              <label>Min</label>
               <div>
                 <input
                   type="text"
                   inputMode="numeric"
                   placeholder="0"
                   value={priceInputs.min}
-                  onChange={(e) => handlePriceInputChange("min", e.target.value)}
+                  onChange={(e) =>
+                    handlePriceInputChange("min", e.target.value)
+                  }
                   onBlur={() => handlePriceInputBlur("min")}
                 />
-                <span>грн</span>
+                <span>$</span>
               </div>
             </div>
 
             <span className="filter-section__price-separator">&mdash;</span>
 
             <div className="filter-section__price-input-group">
-              <label>До</label>
+              <label>Max</label>
               <div>
                 <input
                   type="text"
                   inputMode="numeric"
                   placeholder={String(MAX_PRICE)}
                   value={priceInputs.max}
-                  onChange={(e) => handlePriceInputChange("max", e.target.value)}
+                  onChange={(e) =>
+                    handlePriceInputChange("max", e.target.value)
+                  }
                   onBlur={() => handlePriceInputBlur("max")}
                 />
-                <span>грн</span>
+                <span>$</span>
               </div>
             </div>
           </div>
         </div>
 
         <div className="filter-section">
-          <h3 className="filter-section__title">Сортування</h3>
+          <h3 className="filter-section__title">Sort By</h3>
           <CustomSelect
             value={draft.sort || "default"}
             onChange={handleSortChange}
@@ -227,14 +227,14 @@ const CatalogFilters = ({
               checked={draft.inStock || false}
               onChange={handleInStockToggle}
             />
-            <span className="filter-checkbox__checkmark"></span>
-            <span className="filter-checkbox__label">Тільки в наявності</span>
+            <span className="filter-checkbox__checkmark" />
+            <span className="filter-checkbox__label">In stock only</span>
           </label>
         </div>
       </div>
 
       <button className="catalog-filters__apply" onClick={handleApply}>
-        Застосувати фільтри
+        Apply Filters
       </button>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { SlidersHorizontal, Search, X } from "lucide-react";
 import ProductCard from "../components/ProductCard/ProductCard";
@@ -11,13 +11,13 @@ import { getProductsSync, getCategoriesSync } from "../services/api";
 import "../styles/pages/_catalog.scss";
 
 const SORT_OPTIONS = [
-  { value: "default", label: "За замовчуванням" },
-  { value: "price-asc", label: "Спочатку дешевші" },
-  { value: "price-desc", label: "Спочатку дорожчі" },
-  { value: "rating", label: "За рейтингом" },
-  { value: "discount", label: "За знижкою" },
-  { value: "name", label: "За назвою" },
-  { value: "newest", label: "Спочатку нові" },
+  { value: "default", label: "Featured" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "rating", label: "Top Rated" },
+  { value: "discount", label: "Biggest Discount" },
+  { value: "name", label: "Name: A–Z" },
+  { value: "newest", label: "Newest Arrivals" },
 ];
 
 const Catalog = () => {
@@ -32,7 +32,7 @@ const Catalog = () => {
   useScrollLock(filtersOpen);
 
   const maxPrice = useMemo(
-    () => Math.max(...products.map((p) => p.price), 1000),
+    () => Math.max(...products.map((p) => p.price), 500),
     [products],
   );
 
@@ -50,11 +50,15 @@ const Catalog = () => {
   }, [searchParams, maxPrice]);
 
   const params = parseParams();
-  const [searchDraft, setSearchDraft] = useState(params.q);
+  const [searchState, setSearchState] = useState({
+    syncedQ: params.q,
+    draft: params.q,
+  });
 
-  useEffect(() => {
-    setSearchDraft(params.q);
-  }, [params.q]);
+  const searchDraft =
+    searchState.syncedQ === params.q ? searchState.draft : params.q;
+  const setSearchDraft = (nextDraft) =>
+    setSearchState({ syncedQ: params.q, draft: nextDraft });
 
   const filteredProducts = useMemo(() => {
     let result = [...products];
@@ -110,7 +114,7 @@ const Catalog = () => {
         result.sort((a, b) => getDiscountPct(b) - getDiscountPct(a));
         break;
       case "name":
-        result.sort((a, b) => a.name.localeCompare(b.name, "uk"));
+        result.sort((a, b) => a.name.localeCompare(b.name, "en"));
         break;
       case "newest":
         result.sort((a, b) => b.id - a.id);
@@ -200,7 +204,7 @@ const Catalog = () => {
       <div className="catalog__container">
         <div className="catalog__header">
           <div className="catalog__title-wrapper">
-            <h1 className="catalog__title">Каталог товарів</h1>
+            <h1 className="catalog__title">Product Catalog</h1>
           </div>
 
           <form onSubmit={handleSearchSubmit} className="catalog__search-bar">
@@ -209,7 +213,7 @@ const Catalog = () => {
               type="search"
               value={searchDraft}
               onChange={(e) => setSearchDraft(e.target.value)}
-              placeholder="Пошук за назвою або характеристиками..."
+              placeholder="Search by name or specs..."
               className="catalog__search-bar-input"
             />
             {searchDraft && (
@@ -219,7 +223,7 @@ const Catalog = () => {
                   setSearchDraft("");
                   updateURL({ ...params, q: "", page: 1 });
                 }}
-                aria-label="Очистити пошук"
+                aria-label="Clear search"
                 className="catalog__search-bar-clear"
               >
                 <X size={16} />
@@ -229,7 +233,7 @@ const Catalog = () => {
 
           <div className="catalog__controls">
             <div className="catalog__sort">
-              <span className="catalog__sort-label">Сортувати:</span>
+              <span className="catalog__sort-label">Sort by:</span>
               <CustomSelect
                 value={params.sort}
                 onChange={(value) =>
@@ -239,7 +243,8 @@ const Catalog = () => {
               />
             </div>
             <p className="catalog__count">
-              Знайдено: {filteredProducts.length} товарів
+              Showing {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "item" : "items"}
             </p>
           </div>
         </div>
@@ -252,7 +257,7 @@ const Catalog = () => {
                 className="catalog__chip"
                 onClick={() => updateURL({ ...params, q: "", page: 1 })}
               >
-                Пошук: «{params.q}» <X size={14} />
+                Search: &ldquo;{params.q}&rdquo; <X size={14} />
               </button>
             )}
             {params.categories.map((cat) => (
@@ -279,7 +284,7 @@ const Catalog = () => {
                   updateURL({ ...params, inStock: false, page: 1 })
                 }
               >
-                В наявності <X size={14} />
+                In stock <X size={14} />
               </button>
             )}
             {params.price !== `0-${maxPrice}` && (
@@ -290,7 +295,7 @@ const Catalog = () => {
                   updateURL({ ...params, price: `0-${maxPrice}`, page: 1 })
                 }
               >
-                Ціна: {params.price} ₴ <X size={14} />
+                Price: ${params.price} <X size={14} />
               </button>
             )}
             <button
@@ -298,7 +303,7 @@ const Catalog = () => {
               className="catalog__chip catalog__chip--reset"
               onClick={handleClearAll}
             >
-              Скинути все
+              Reset all
             </button>
           </div>
         )}
@@ -315,6 +320,7 @@ const Catalog = () => {
             />
             <div className="catalog__filters-panel">
               <CatalogFilters
+                key={searchParams.toString()}
                 params={params}
                 maxPrice={maxPrice}
                 categories={filterCategories}
@@ -344,6 +350,7 @@ const Catalog = () => {
                       className="pagination__button"
                       onClick={() => handlePageChange(currentPage - 1)}
                       disabled={currentPage === 1}
+                      aria-label="Previous page"
                     >
                       &lsaquo;
                     </button>
@@ -386,6 +393,7 @@ const Catalog = () => {
                       className="pagination__button"
                       onClick={() => handlePageChange(currentPage + 1)}
                       disabled={currentPage === totalPages}
+                      aria-label="Next page"
                     >
                       &rsaquo;
                     </button>
@@ -394,13 +402,13 @@ const Catalog = () => {
               </>
             ) : (
               <div className="catalog__empty">
-                <h2>Товари не знайдено</h2>
-                <p>Спробуйте змінити пошуковий запит або параметри фільтрації</p>
+                <h2>No products found</h2>
+                <p>Try adjusting your search query or filter criteria</p>
                 <button
                   onClick={handleClearAll}
                   className="catalog__empty-button"
                 >
-                  Скинути фільтри
+                  Clear Filters
                 </button>
               </div>
             )}
@@ -410,7 +418,7 @@ const Catalog = () => {
         <button
           className="catalog__filters-toggle"
           onClick={() => setFiltersOpen(true)}
-          aria-label="Відкрити фільтри"
+          aria-label="Open filters"
         >
           <SlidersHorizontal size={24} />
         </button>

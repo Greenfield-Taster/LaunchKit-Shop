@@ -24,35 +24,35 @@ import "../styles/pages/_checkout.scss";
 
 const DELIVERY_METHODS = [
   {
-    id: "nova-poshta",
-    name: "Нова Пошта",
-    subtitle: "У відділення або поштомат (1-2 дні)",
-    baseFee: 80,
-    addressLabel: "Відділення або поштомат №",
-    addressPlaceholder: "Наприклад: Відділення №12 або Поштомат №4025",
+    id: "standard-ground",
+    name: "Standard Ground",
+    subtitle: "3–5 business days",
+    baseFee: 8,
+    addressLabel: "Street address, apartment / suite",
+    addressPlaceholder: "742 Evergreen Terrace, Apt 4B",
     icon: Package,
   },
   {
-    id: "ukrposhta",
-    name: "Укрпошта",
-    subtitle: "У відділення по Україні (2-4 дні)",
-    baseFee: 55,
-    addressLabel: "Індекс або номер відділення",
-    addressPlaceholder: "Наприклад: 01001",
-    icon: Package,
-  },
-  {
-    id: "courier",
-    name: "Кур'єр за адресою",
-    subtitle: "Адресна доставка до дверей",
-    baseFee: 120,
-    addressLabel: "Вулиця, будинок, квартира",
-    addressPlaceholder: "вул. Хрещатик, 10, кв. 5",
+    id: "express-courier",
+    name: "Express Courier",
+    subtitle: "1–2 business days door-to-door",
+    baseFee: 16,
+    addressLabel: "Street address, apartment / suite",
+    addressPlaceholder: "742 Evergreen Terrace, Apt 4B",
     icon: Truck,
   },
   {
+    id: "parcel-locker",
+    name: "Parcel Locker",
+    subtitle: "2–4 business days to a nearby locker",
+    baseFee: 6,
+    addressLabel: "Locker ID or ZIP code",
+    addressPlaceholder: "Locker #204 or 94105",
+    icon: Package,
+  },
+  {
     id: "pickup",
-    name: "Самовивіз",
+    name: "Store Pickup",
     subtitle: STORE_INFO.address,
     baseFee: 0,
     icon: Store,
@@ -61,16 +61,16 @@ const DELIVERY_METHODS = [
 
 const PAYMENT_OPTIONS = [
   {
-    id: "cash-on-delivery",
-    name: "Оплата при отриманні",
-    subtitle: "Готівка або картка при отриманні",
-    icon: Truck,
-  },
-  {
     id: "card-online",
-    name: "Картка онлайн",
+    name: "Card Online",
     subtitle: "Visa / Mastercard / Apple Pay / Google Pay",
     icon: Package,
+  },
+  {
+    id: "cash-on-delivery",
+    name: "Pay on Delivery",
+    subtitle: "Card or cash upon receipt",
+    icon: Truck,
   },
 ];
 
@@ -98,14 +98,14 @@ const Checkout = () => {
     comment: "",
   });
 
-  const [deliveryMethod, setDeliveryMethod] = useState("nova-poshta");
+  const [deliveryMethod, setDeliveryMethod] = useState("standard-ground");
   const [deliveryData, setDeliveryData] = useState({
     city: "",
     address: "",
     notes: "",
   });
 
-  const [paymentMethod, setPaymentMethod] = useState("cash-on-delivery");
+  const [paymentMethod, setPaymentMethod] = useState("card-online");
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [legalModal, setLegalModal] = useState({ isOpen: false, type: "terms" });
   const [errors, setErrors] = useState({});
@@ -149,23 +149,29 @@ const Checkout = () => {
   const validate = () => {
     const newErrors = {};
 
-    if (!contactData.fullName.trim()) newErrors.fullName = "Введіть ПІБ";
-    if (!contactData.phone.trim()) newErrors.phone = "Введіть телефон";
+    if (!contactData.fullName.trim()) {
+      newErrors.fullName = "Please enter your full name";
+    }
+    if (!contactData.phone.trim()) {
+      newErrors.phone = "Please enter your phone number";
+    }
     if (!contactData.email.trim()) {
-      newErrors.email = "Введіть email";
+      newErrors.email = "Please enter your email";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactData.email)) {
-      newErrors.email = "Невірний формат email";
+      newErrors.email = "Invalid email format";
     }
 
     if (deliveryMethod !== "pickup") {
-      if (!deliveryData.city.trim()) newErrors.city = "Введіть місто";
+      if (!deliveryData.city.trim()) newErrors.city = "Please enter your city";
       if (!deliveryData.address.trim()) {
-        newErrors.address = "Заповніть дані доставки";
+        newErrors.address = "Please fill in your delivery details";
       }
     }
 
-    if (!paymentMethod) newErrors.paymentMethod = "Оберіть спосіб оплати";
-    if (!agreeToTerms) newErrors.agreeToTerms = "Потрібно погодитись з умовами";
+    if (!paymentMethod) newErrors.paymentMethod = "Please choose a payment method";
+    if (!agreeToTerms) {
+      newErrors.agreeToTerms = "Please accept the Terms of Service";
+    }
 
     return newErrors;
   };
@@ -210,7 +216,7 @@ const Checkout = () => {
 
       clearCart();
       setIsSubmitting(false);
-      toast?.success(`Замовлення ${created.id} успішно оформлено!`);
+      toast?.success(`Order ${created.id} placed!`);
       navigate(`/order-success/${created.id}`, { replace: true });
     }, 450);
   };
@@ -218,21 +224,21 @@ const Checkout = () => {
   return (
     <div className="checkout">
       <div className="checkout__container">
-        <h1 className="checkout__title">Оформлення замовлення</h1>
+        <h1 className="checkout__title">Checkout</h1>
 
         <div className="checkout__layout">
           <div className="checkout__forms">
             {/* Contact info */}
             <section className="checkout__section">
-              <h2 className="checkout__section-title">Контактні дані</h2>
+              <h2 className="checkout__section-title">Contact Details</h2>
               <p className="checkout__section-subtitle">
-                Заповніть ваші контактні дані для зв'язку
+                Enter your contact information for order updates
               </p>
 
               <div className="checkout__form-group">
                 <label htmlFor="fullName" className="checkout__label">
                   <User size={18} />
-                  ПІБ
+                  Full Name
                 </label>
                 <input
                   type="text"
@@ -240,7 +246,7 @@ const Checkout = () => {
                   name="fullName"
                   value={contactData.fullName}
                   onChange={handleContactChange}
-                  placeholder="Введіть ваше ПІБ"
+                  placeholder="Jane Doe"
                   className={`checkout__input ${errors.fullName ? "error" : ""}`}
                 />
                 {errors.fullName && (
@@ -252,7 +258,7 @@ const Checkout = () => {
                 <div className="checkout__form-group">
                   <label htmlFor="phone" className="checkout__label">
                     <Phone size={18} />
-                    Телефон
+                    Phone
                   </label>
                   <input
                     type="tel"
@@ -260,7 +266,7 @@ const Checkout = () => {
                     name="phone"
                     value={contactData.phone}
                     onChange={handleContactChange}
-                    placeholder="+380 XX XXX XX XX"
+                    placeholder="+1 (555) 123-4567"
                     className={`checkout__input ${errors.phone ? "error" : ""}`}
                   />
                   {errors.phone && (
@@ -279,7 +285,7 @@ const Checkout = () => {
                     name="email"
                     value={contactData.email}
                     onChange={handleContactChange}
-                    placeholder="example@mail.com"
+                    placeholder="jane@example.com"
                     className={`checkout__input ${errors.email ? "error" : ""}`}
                   />
                   {errors.email && (
@@ -290,14 +296,14 @@ const Checkout = () => {
 
               <div className="checkout__form-group">
                 <label htmlFor="comment" className="checkout__label--comment">
-                  Коментар до замовлення
+                  Order Notes (optional)
                 </label>
                 <textarea
                   id="comment"
                   name="comment"
                   value={contactData.comment}
                   onChange={handleContactChange}
-                  placeholder="Побажання до замовлення"
+                  placeholder="Any special requests for your order"
                   className="checkout__textarea"
                   rows="2"
                 />
@@ -306,10 +312,10 @@ const Checkout = () => {
 
             {/* Delivery */}
             <section className="checkout__section">
-              <h2 className="checkout__section-title">Спосіб доставки</h2>
+              <h2 className="checkout__section-title">Shipping Method</h2>
               <p className="checkout__section-subtitle">
-                Безкоштовна доставка при замовленні від{" "}
-                {totals.freeShippingThreshold.toLocaleString("uk-UA")} {currency}
+                Free shipping on orders over {currency}
+                {totals.freeShippingThreshold.toLocaleString("en-US")}
               </p>
 
               <div className="checkout__payment-grid checkout__delivery-grid">
@@ -317,8 +323,8 @@ const Checkout = () => {
                   const Icon = option.icon;
                   const fee =
                     option.baseFee === 0 || totals.hasFreeShipping
-                      ? "Безкоштовно"
-                      : `${option.baseFee} ${currency}`;
+                      ? "Free"
+                      : `${currency}${option.baseFee}`;
                   return (
                     <div
                       key={option.id}
@@ -337,7 +343,7 @@ const Checkout = () => {
                       <div className="checkout__payment-info">
                         <h3 className="checkout__payment-name">{option.name}</h3>
                         <p className="checkout__payment-subtitle">
-                          {option.subtitle} · <strong>{fee}</strong>
+                          {option.subtitle} &middot; <strong>{fee}</strong>
                         </p>
                       </div>
                       {deliveryMethod === option.id && (
@@ -355,8 +361,8 @@ const Checkout = () => {
                 <div className="checkout__payment-details">
                   <div className="checkout__payment-info-box">
                     <p className="checkout__payment-info-text">
-                      Самовивіз за адресою: <strong>{STORE_INFO.address}</strong>{" "}
-                      ({STORE_INFO.schedule})
+                      Pickup location: <strong>{STORE_INFO.address}</strong> (
+                      {STORE_INFO.schedule})
                     </p>
                   </div>
                 </div>
@@ -365,7 +371,7 @@ const Checkout = () => {
                   <div className="checkout__form-group">
                     <label htmlFor="city" className="checkout__label">
                       <MapPin size={18} />
-                      Місто / населений пункт
+                      City / State
                     </label>
                     <input
                       type="text"
@@ -373,7 +379,7 @@ const Checkout = () => {
                       name="city"
                       value={deliveryData.city}
                       onChange={handleDeliveryChange}
-                      placeholder="Наприклад: Київ"
+                      placeholder="San Francisco, CA"
                       className={`checkout__input ${errors.city ? "error" : ""}`}
                     />
                     {errors.city && (
@@ -404,14 +410,14 @@ const Checkout = () => {
 
                   <div className="checkout__form-group">
                     <label htmlFor="notes" className="checkout__label--comment">
-                      Примітки до доставки
+                      Delivery Instructions (optional)
                     </label>
                     <textarea
                       id="notes"
                       name="notes"
                       value={deliveryData.notes}
                       onChange={handleDeliveryChange}
-                      placeholder="Додаткова інформація"
+                      placeholder="Gate code, building entrance, etc."
                       className="checkout__textarea"
                       rows="2"
                     />
@@ -422,9 +428,9 @@ const Checkout = () => {
 
             {/* Payment */}
             <section className="checkout__section">
-              <h2 className="checkout__section-title">Оплата</h2>
+              <h2 className="checkout__section-title">Payment</h2>
               <p className="checkout__section-subtitle">
-                Оберіть зручний спосіб оплати
+                Choose your preferred payment method
               </p>
               {errors.paymentMethod && (
                 <div className="checkout__section-error">
@@ -477,7 +483,7 @@ const Checkout = () => {
                   }}
                 />
                 <label htmlFor="agreeTerms">
-                  Погоджуюсь з{" "}
+                  I agree to the{" "}
                   <button
                     type="button"
                     className="checkout__link"
@@ -486,9 +492,9 @@ const Checkout = () => {
                       setLegalModal({ isOpen: true, type: "terms" });
                     }}
                   >
-                    умовами оферти
+                    Terms of Service
                   </button>{" "}
-                  та{" "}
+                  and{" "}
                   <button
                     type="button"
                     className="checkout__link"
@@ -497,7 +503,7 @@ const Checkout = () => {
                       setLegalModal({ isOpen: true, type: "privacy" });
                     }}
                   >
-                    політикою конфіденційності
+                    Privacy Policy
                   </button>
                 </label>
               </div>
@@ -512,7 +518,7 @@ const Checkout = () => {
           {/* Sidebar */}
           <aside className="checkout__sidebar">
             <div className="checkout__summary">
-              <h2 className="checkout__summary-title">Підсумок замовлення</h2>
+              <h2 className="checkout__summary-title">Order Summary</h2>
 
               <div className="checkout__items">
                 {items.map((item) => (
@@ -528,8 +534,8 @@ const Checkout = () => {
                         <p className="checkout__item-variant">{item.variant}</p>
                       )}
                       <p className="checkout__item-price">
-                        {item.price.toLocaleString("uk-UA")} {currency} ×{" "}
-                        {item.qty}
+                        {currency}
+                        {item.price.toLocaleString("en-US")} &times; {item.qty}
                       </p>
                     </div>
                   </div>
@@ -538,31 +544,32 @@ const Checkout = () => {
 
               <div className="checkout__totals">
                 <div className="checkout__total-row">
-                  <span>Товари:</span>
+                  <span>Items:</span>
                   <span>
-                    {totals.subtotal.toLocaleString("uk-UA")} {currency}
+                    {currency}
+                    {totals.subtotal.toLocaleString("en-US")}
                   </span>
                 </div>
                 {totals.discount > 0 && (
                   <div className="checkout__total-row">
-                    <span>Знижка:</span>
+                    <span>Discount:</span>
                     <span className="checkout__discount">
-                      -{totals.discount.toLocaleString("uk-UA")} {currency}
+                      -{currency}
+                      {totals.discount.toLocaleString("en-US")}
                     </span>
                   </div>
                 )}
                 <div className="checkout__total-row">
-                  <span>Доставка:</span>
+                  <span>Shipping:</span>
                   <span>
-                    {shippingCost === 0
-                      ? "Безкоштовно"
-                      : `${shippingCost} ${currency}`}
+                    {shippingCost === 0 ? "Free" : `${currency}${shippingCost}`}
                   </span>
                 </div>
                 <div className="checkout__total-row checkout__total-final">
-                  <span>Разом:</span>
+                  <span>Total:</span>
                   <span>
-                    {grandTotal.toLocaleString("uk-UA")} {currency}
+                    {currency}
+                    {grandTotal.toLocaleString("en-US")}
                   </span>
                 </div>
               </div>
@@ -573,13 +580,13 @@ const Checkout = () => {
                 className="checkout__submit-btn"
                 disabled={isSubmitting || items.length === 0}
               >
-                {isSubmitting ? "Оформлення..." : "Підтвердити замовлення"}
+                {isSubmitting ? "Placing Order..." : "Confirm Order"}
               </button>
 
               <div className="checkout__help">
                 <h3 className="checkout__help-title">
                   <HelpCircle size={20} />
-                  Потрібна допомога?
+                  Need Help?
                 </h3>
                 <p className="checkout__help-phone">
                   {STORE_INFO.phonesFormatted[0] || STORE_INFO.phones[0]}
@@ -590,7 +597,7 @@ const Checkout = () => {
                 </p>
                 <div className="checkout__help-faq">
                   <Link to="/contacts#faq" className="checkout__help-faq-link">
-                    Часті запитання
+                    Frequently Asked Questions
                   </Link>
                 </div>
               </div>

@@ -10,26 +10,26 @@ import "../styles/pages/_home.scss";
 const BENEFITS = [
   {
     id: 1,
-    title: "Швидка доставка",
-    description: "1-3 дні по всій Україні",
+    title: "Fast Shipping",
+    description: "1–3 business days nationwide",
     icon: Truck,
   },
   {
     id: 2,
-    title: "Гарантія якості",
-    description: "Тільки перевірені товари",
+    title: "Quality Guarantee",
+    description: "Carefully inspected products",
     icon: ShieldCheck,
   },
   {
     id: 3,
-    title: "Підтримка 24/7",
-    description: "Завжди на зв'язку з вами",
+    title: "24/7 Support",
+    description: "Friendly help whenever you need it",
     icon: Headphones,
   },
   {
     id: 4,
-    title: "Повернення 14 днів",
-    description: "Легке повернення без зайвих питань",
+    title: "30-Day Returns",
+    description: "Hassle-free returns and exchanges",
     icon: RefreshCw,
   },
 ];
@@ -57,10 +57,12 @@ const Home = () => {
           <div className="hero__content">
             <div className="hero__left">
               <div className="hero__text">
-                <h1 className="hero__title">Ваш надійний інтернет-магазин</h1>
+                <h1 className="hero__title">
+                  Everyday essentials, thoughtfully crafted
+                </h1>
                 <p className="hero__subtitle">
-                  Якісні товари за найкращими цінами. Швидка доставка по всій
-                  Україні та гарантія на кожну покупку.
+                  Discover quality products at fair prices, backed by fast
+                  shipping and a full manufacturer warranty on every order.
                 </p>
               </div>
               <div className="hero__buttons">
@@ -68,13 +70,13 @@ const Home = () => {
                   to="/catalog"
                   className="hero__button hero__button--primary"
                 >
-                  До каталогу
+                  Shop Catalog
                 </Link>
                 <Link
                   to="/contacts"
                   className="hero__button hero__button--secondary"
                 >
-                  Зв'язатися з нами
+                  Contact Us
                 </Link>
               </div>
             </div>
@@ -84,13 +86,13 @@ const Home = () => {
 
       {popularProducts.length > 0 && (
         <section className="popular">
-          <Carousel products={popularProducts} title="Популярні товари" />
+          <Carousel products={popularProducts} title="Popular Products" />
         </section>
       )}
 
       <section className="benefits">
         <div className="container">
-          <h2 className="section-title">Переваги</h2>
+          <h2 className="section-title">Why Shop With Us</h2>
           <div className="benefits__grid">
             {BENEFITS.map((benefit) => {
               const IconComponent = benefit.icon;
@@ -114,10 +116,7 @@ const Home = () => {
 
       {recentlyViewed.length > 0 && (
         <section className="popular">
-          <Carousel
-            products={recentlyViewed}
-            title="Нещодавно переглянуті"
-          />
+          <Carousel products={recentlyViewed} title="Recently Viewed" />
         </section>
       )}
     </div>

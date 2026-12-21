@@ -26,10 +26,26 @@ import {
 } from "../services/api";
 import "../styles/pages/_product.scss";
 
+const buildInitialVariants = (product) => {
+  const initial = {};
+  if (Array.isArray(product?.variants)) {
+    product.variants.forEach((v) => {
+      if (v.options?.length > 0) {
+        initial[v.name] = v.options[0];
+      }
+    });
+  }
+  return initial;
+};
+
 const Product = () => {
   const { id } = useParams();
+  return <ProductView key={id} id={id} />;
+};
+
+const ProductView = ({ id }) => {
   const navigate = useNavigate();
-  const { addItem } = useCart();
+  const { addItem, currency } = useCart();
   const { user } = useAuth();
   const toast = useToast();
 
@@ -48,7 +64,9 @@ const Product = () => {
     [product, reviewsVersion],
   );
 
-  const [selectedVariants, setSelectedVariants] = useState({});
+  const [selectedVariants, setSelectedVariants] = useState(() =>
+    buildInitialVariants(product),
+  );
   const [qty, setQty] = useState(1);
   const [activeTab, setActiveTab] = useState("description");
   const [isAdded, setIsAdded] = useState(false);
@@ -62,26 +80,10 @@ const Product = () => {
   const [reviewError, setReviewError] = useState("");
 
   useEffect(() => {
-    if (!product) return;
-    trackRecentlyViewed(product.id);
-    setQty(1);
-    setActiveTab("description");
-    const initialVariants = {};
-    if (Array.isArray(product.variants)) {
-      product.variants.forEach((v) => {
-        if (v.options?.length > 0) {
-          initialVariants[v.name] = v.options[0];
-        }
-      });
+    if (product) {
+      trackRecentlyViewed(product.id);
     }
-    setSelectedVariants(initialVariants);
   }, [product]);
-
-  useEffect(() => {
-    if (user?.name && !reviewForm.author) {
-      setReviewForm((prev) => ({ ...prev, author: user.name }));
-    }
-  }, [user?.name, reviewForm.author]);
 
   const recentlyViewed = useMemo(
     () => (product ? getRecentlyViewedProducts(product.id) : []),
@@ -111,7 +113,7 @@ const Product = () => {
   usePageMeta({
     title: product ? product.name : SEO.notFound.title,
     description: product
-      ? `${product.name}. Ціна ${product.price} грн. Доставка по Україні.`
+      ? `${product.name} — ${currency}${product.price}. Fast nationwide shipping.`
       : "",
   });
 
@@ -119,10 +121,10 @@ const Product = () => {
     return (
       <div className="product-not-found">
         <div className="container">
-          <h2>Товар не знайдено</h2>
-          <p>На жаль, такого товару не існує</p>
+          <h2>Product not found</h2>
+          <p>The item you are looking for does not exist or has been removed.</p>
           <Link to="/catalog" className="btnProd btnProd--primary btnProd--large">
-            До каталогу
+            Back to Catalog
           </Link>
         </div>
       </div>
@@ -152,7 +154,7 @@ const Product = () => {
   const handleAddToCart = () => {
     addItem(buildCartPayload());
     toast?.success(
-      `«${product.name}»${formattedVariant ? ` (${formattedVariant})` : ""} додано в кошик`,
+      `"${product.name}"${formattedVariant ? ` (${formattedVariant})` : ""} added to cart`,
     );
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 1800);
@@ -168,11 +170,11 @@ const Product = () => {
     setReviewError("");
 
     if (!reviewForm.author.trim()) {
-      setReviewError("Вкажіть ваше ім'я");
+      setReviewError("Please enter your name");
       return;
     }
     if (reviewForm.comment.trim().length < 5) {
-      setReviewError("Коментар має містити щонайменше 5 символів");
+      setReviewError("Review comment must be at least 5 characters");
       return;
     }
 
@@ -184,7 +186,7 @@ const Product = () => {
     });
     setReviewsVersion((v) => v + 1);
     setReviewForm((prev) => ({ ...prev, comment: "", rating: 5 }));
-    toast?.success("Дякуємо! Ваш відгук додано.");
+    toast?.success("Thank you! Your review has been posted.");
   };
 
   const renderStars = (rating, size = 18) =>
@@ -205,13 +207,13 @@ const Product = () => {
   return (
     <div className="product-page">
       <div className="container">
-        <nav aria-label="Хлібні крихти" className="product-breadcrumbs">
+        <nav aria-label="Breadcrumb" className="product-breadcrumbs">
           <Link to="/" className="product-breadcrumbs__link">
-            Головна
+            Home
           </Link>
           <ChevronRight size={14} />
           <Link to="/catalog" className="product-breadcrumbs__link">
-            Каталог
+            Catalog
           </Link>
           <ChevronRight size={14} />
           <span className="product-breadcrumbs__current">{product.name}</span>
@@ -244,18 +246,21 @@ const Product = () => {
                     className="rating-count rating-count--link"
                     onClick={() => setActiveTab("reviews")}
                   >
-                    ({productReviews.length} відгуків)
+                    ({productReviews.length}{" "}
+                    {productReviews.length === 1 ? "review" : "reviews"})
                   </button>
                 </div>
               )}
 
               <div className="product-info__price">
                 <span className="product-info__price-current">
-                  {product.price?.toLocaleString("uk-UA")}&nbsp;&#8372;
+                  {currency}
+                  {product.price?.toLocaleString("en-US")}
                 </span>
                 {product.oldPrice && (
                   <span className="product-info__price-old">
-                    {product.oldPrice?.toLocaleString("uk-UA")}&nbsp;&#8372;
+                    {currency}
+                    {product.oldPrice?.toLocaleString("en-US")}
                   </span>
                 )}
                 {discountPercent > 0 && (
@@ -269,7 +274,10 @@ const Product = () => {
                 product.variants.length > 0 && (
                   <div className="product-variants">
                     {product.variants.map((variantGroup) => (
-                      <div key={variantGroup.name} className="product-variants__group">
+                      <div
+                        key={variantGroup.name}
+                        className="product-variants__group"
+                      >
                         <span className="product-variants__label">
                           {variantGroup.name}:{" "}
                           <span className="product-variants__selected">
@@ -285,7 +293,9 @@ const Product = () => {
                                 key={opt}
                                 type="button"
                                 className={`product-variants__option${
-                                  active ? " product-variants__option--active" : ""
+                                  active
+                                    ? " product-variants__option--active"
+                                    : ""
                                 }`}
                                 onClick={() =>
                                   setSelectedVariants((prev) => ({
@@ -305,19 +315,19 @@ const Product = () => {
                 )}
 
               {!product.inStock && (
-                <p className="product-info__out-of-stock">Немає в наявності</p>
+                <p className="product-info__out-of-stock">Out of stock</p>
               )}
 
               {product.inStock && (
                 <div className="product-qty">
-                  <span className="product-qty__label">Кількість:</span>
+                  <span className="product-qty__label">Quantity:</span>
                   <div className="product-qty__control">
                     <button
                       type="button"
                       className="product-qty__btn"
                       onClick={() => setQty((q) => Math.max(1, q - 1))}
                       disabled={qty <= 1}
-                      aria-label="Зменшити кількість"
+                      aria-label="Decrease quantity"
                     >
                       <Minus size={16} />
                     </button>
@@ -326,7 +336,7 @@ const Product = () => {
                       type="button"
                       className="product-qty__btn"
                       onClick={() => setQty((q) => q + 1)}
-                      aria-label="Збільшити кількість"
+                      aria-label="Increase quantity"
                     >
                       <Plus size={16} />
                     </button>
@@ -343,10 +353,10 @@ const Product = () => {
                   disabled={!product.inStock || isAdded}
                 >
                   {!product.inStock
-                    ? "Немає в наявності"
+                    ? "Out of Stock"
                     : isAdded
-                      ? "Додано в кошик!"
-                      : "Додати в кошик"}
+                      ? "Added to Cart!"
+                      : "Add to Cart"}
                 </button>
 
                 {product.inStock && (
@@ -356,7 +366,7 @@ const Product = () => {
                     onClick={handleQuickBuy}
                   >
                     <Zap size={18} />
-                    Купити в 1 клік
+                    Buy Now
                   </button>
                 )}
               </div>
@@ -374,7 +384,7 @@ const Product = () => {
               }`}
               onClick={() => setActiveTab("description")}
             >
-              Опис
+              Description
             </button>
             <button
               className={`tabs__button ${
@@ -382,7 +392,7 @@ const Product = () => {
               }`}
               onClick={() => setActiveTab("characteristics")}
             >
-              Характеристики
+              Specifications
             </button>
             <button
               className={`tabs__button ${
@@ -390,7 +400,7 @@ const Product = () => {
               }`}
               onClick={() => setActiveTab("reviews")}
             >
-              Відгуки ({productReviews.length})
+              Reviews ({productReviews.length})
             </button>
           </div>
 
@@ -424,7 +434,7 @@ const Product = () => {
                   </div>
                 ) : (
                   <p className="product-description__text">
-                    Характеристики не вказані
+                    No specifications listed.
                   </p>
                 )}
               </div>
@@ -434,9 +444,9 @@ const Product = () => {
               <div className="tab-content">
                 <div className="reviews-section">
                   <form onSubmit={handleReviewSubmit} className="review-form">
-                    <h3 className="review-form__title">Залишити відгук</h3>
+                    <h3 className="review-form__title">Write a Review</h3>
                     <div className="review-form__rating">
-                      <span className="review-form__rating-label">Оцінка:</span>
+                      <span className="review-form__rating-label">Rating:</span>
                       {[1, 2, 3, 4, 5].map((starVal) => (
                         <button
                           key={starVal}
@@ -448,7 +458,7 @@ const Product = () => {
                               rating: starVal,
                             }))
                           }
-                          aria-label={`${starVal} зірок`}
+                          aria-label={`${starVal} stars`}
                         >
                           <Star
                             size={22}
@@ -465,7 +475,7 @@ const Product = () => {
                     <input
                       type="text"
                       className="review-form__input"
-                      placeholder="Ваше ім'я"
+                      placeholder="Your name"
                       value={reviewForm.author}
                       onChange={(e) =>
                         setReviewForm((prev) => ({
@@ -478,7 +488,7 @@ const Product = () => {
                     <textarea
                       rows={3}
                       className="review-form__textarea"
-                      placeholder="Поділіться враженнями про товар..."
+                      placeholder="Share your experience with this product..."
                       value={reviewForm.comment}
                       onChange={(e) =>
                         setReviewForm((prev) => ({
@@ -497,7 +507,7 @@ const Product = () => {
                         type="submit"
                         className="btnProd btnProd--primary review-form__submit"
                       >
-                        Опублікувати відгук
+                        Post Review
                       </button>
                     </div>
                   </form>
@@ -513,7 +523,8 @@ const Product = () => {
                             {renderStars(averageRating, 24)}
                           </div>
                           <span className="reviews-summary__text">
-                            На основі {productReviews.length} відгуків
+                            Based on {productReviews.length}{" "}
+                            {productReviews.length === 1 ? "review" : "reviews"}
                           </span>
                         </div>
                       </div>
@@ -529,7 +540,7 @@ const Product = () => {
                               </div>
                               <span className="review-card__date">
                                 {new Date(review.date).toLocaleDateString(
-                                  "uk-UA",
+                                  "en-US",
                                 )}
                               </span>
                             </div>
@@ -550,11 +561,11 @@ const Product = () => {
                         >
                           {showAllReviews ? (
                             <>
-                              Сховати <ChevronUp size={18} />
+                              Show less <ChevronUp size={18} />
                             </>
                           ) : (
                             <>
-                              Показати ще ({productReviews.length - 4}){" "}
+                              Show more ({productReviews.length - 4}){" "}
                               <ChevronDown size={18} />
                             </>
                           )}
@@ -566,11 +577,9 @@ const Product = () => {
                       <div className="empty-state__icon">
                         <Star size={48} />
                       </div>
-                      <h3 className="empty-state__title">
-                        Відгуків поки немає
-                      </h3>
+                      <h3 className="empty-state__title">No reviews yet</h3>
                       <p className="empty-state__text">
-                        Будьте першим, хто залишить відгук про цей товар
+                        Be the first customer to review this product
                       </p>
                     </div>
                   )}
@@ -583,16 +592,13 @@ const Product = () => {
 
       {similarProducts.length > 0 && (
         <section className="similar-products">
-          <Carousel products={similarProducts} title="Схожі товари" />
+          <Carousel products={similarProducts} title="Similar Products" />
         </section>
       )}
 
       {recentlyViewed.length > 0 && (
         <section className="similar-products">
-          <Carousel
-            products={recentlyViewed}
-            title="Нещодавно переглянуті"
-          />
+          <Carousel products={recentlyViewed} title="Recently Viewed" />
         </section>
       )}
     </div>

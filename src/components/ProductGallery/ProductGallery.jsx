@@ -137,7 +137,7 @@ const ProductGallery = ({ images, alt, priority = false }) => {
               ? "(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
               : undefined
           }
-          alt={`${alt} - зображення ${selectedIndex + 1} з ${safeImages.length}`}
+          alt={`${alt} - image ${selectedIndex + 1} of ${safeImages.length}`}
           onLoad={() => setMainImageLoaded(true)}
           onError={(e) => {
             handleImageError(e);
@@ -157,7 +157,7 @@ const ProductGallery = ({ images, alt, priority = false }) => {
               className="product-gallery__nav product-gallery__nav--prev"
               onClick={goToPrevious}
               disabled={isTransitioning}
-              aria-label="Попереднє зображення"
+              aria-label="Previous image"
             >
               <ChevronLeft size={24} />
             </button>
@@ -165,7 +165,7 @@ const ProductGallery = ({ images, alt, priority = false }) => {
               className="product-gallery__nav product-gallery__nav--next"
               onClick={goToNext}
               disabled={isTransitioning}
-              aria-label="Наступне зображення"
+              aria-label="Next image"
             >
               <ChevronRight size={24} />
             </button>
@@ -191,12 +191,12 @@ const ProductGallery = ({ images, alt, priority = false }) => {
               }`}
               onClick={() => goToImage(index)}
               disabled={isTransitioning}
-              aria-label={`Переглянути зображення ${index + 1}`}
+              aria-label={`View image ${index + 1}`}
               aria-pressed={index === selectedIndex}
             >
               <img
                 src={image}
-                alt={`${alt} мініатюра ${index + 1}`}
+                alt={`${alt} thumbnail ${index + 1}`}
                 loading="lazy"
                 width={100}
                 height={100}

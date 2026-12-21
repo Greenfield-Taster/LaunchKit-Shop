@@ -1,6 +1,6 @@
 [
-  { "id": "all", "name": "Всі товари" },
-  { "id": "popular", "name": "Популярне" },
-  { "id": "new", "name": "Новинки" },
-  { "id": "sale", "name": "Акції" }
+  { "id": "all", "name": "All Products" },
+  { "id": "popular", "name": "Popular" },
+  { "id": "new", "name": "New Arrivals" },
+  { "id": "sale", "name": "On Sale" }
 ]

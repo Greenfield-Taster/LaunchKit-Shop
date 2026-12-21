@@ -58,25 +58,25 @@ const Footer = () => {
           </div>
 
           <div className="footer__section">
-            <h3 className="footer__section-title">Навігація</h3>
+            <h3 className="footer__section-title">Navigation</h3>
             <ul className="footer__section-links">
               <li>
-                <Link to="/catalog">Каталог товарів</Link>
+                <Link to="/catalog">Product Catalog</Link>
               </li>
               <li>
-                <Link to="/catalog?categories=sale&sort=discount">Акції</Link>
+                <Link to="/catalog?categories=sale&sort=discount">Deals &amp; Sale</Link>
               </li>
               <li>
-                <Link to="/contacts#faq">Доставка та оплата</Link>
+                <Link to="/contacts#faq">Shipping &amp; Payment</Link>
               </li>
               <li>
-                <Link to="/contacts#faq">Обмін і повернення</Link>
+                <Link to="/contacts#faq">Returns &amp; Exchanges</Link>
               </li>
             </ul>
           </div>
 
           <div className="footer__section">
-            <h3 className="footer__section-title">Контакти</h3>
+            <h3 className="footer__section-title">Contact</h3>
             <div className="footer__contact-list">
               {STORE_INFO.phones.map((phone, i) => (
                 <a key={phone} href={`tel:${phone}`} className="contact-item">
@@ -100,23 +100,23 @@ const Footer = () => {
           </div>
 
           <div className="footer__section">
-            <h3 className="footer__section-title">Способи оплати</h3>
+            <h3 className="footer__section-title">Payment Methods</h3>
             <div className="footer__payment-methods">
               <div className="payment-method">
-                <Wallet size={20} />
-                <span>Оплата при отриманні</span>
+                <CreditCard size={20} />
+                <span>Visa / Mastercard</span>
               </div>
               <div className="payment-method">
                 <Smartphone size={20} />
-                <span>Google Pay / Apple Pay</span>
+                <span>Apple Pay / Google Pay</span>
               </div>
               <div className="payment-method">
-                <CreditCard size={20} />
-                <span>Картка онлайн</span>
+                <Wallet size={20} />
+                <span>Pay on Delivery</span>
               </div>
               <div className="payment-method">
                 <FileText size={20} />
-                <span>Оплата по рахунку</span>
+                <span>Business Invoice</span>
               </div>
             </div>
           </div>
@@ -124,7 +124,7 @@ const Footer = () => {
 
         <div className="footer__bottom">
           <div className="footer__copyright">
-            © {currentYear} {STORE_INFO.name}. Всі права захищені.
+            &copy; {currentYear} {STORE_INFO.name}. All rights reserved.
           </div>
         </div>
       </div>

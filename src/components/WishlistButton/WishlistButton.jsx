@@ -19,8 +19,8 @@ const WishlistButton = ({ product, variant = "default", className = "" }) => {
   };
 
   const ariaLabel = isActive
-    ? `Прибрати ${product.name} з обраних`
-    : `Додати ${product.name} до обраних`;
+    ? `Remove ${product.name} from wishlist`
+    : `Add ${product.name} to wishlist`;
 
   return (
     <button
@@ -44,7 +44,7 @@ const WishlistButton = ({ product, variant = "default", className = "" }) => {
       )}
       {variant === "with-text" && (
         <span className="wishlist-button__text">
-          {isActive ? "В обраних" : "До обраних"}
+          {isActive ? "Saved" : "Save"}
         </span>
       )}
     </button>

@@ -51,7 +51,7 @@ const usePageMeta = ({
     setMetaTag("og:url", canonicalUrl);
     setMetaTag("og:image", image);
     setMetaTag("og:type", ogType);
-    setMetaTag("og:locale", "uk_UA");
+    setMetaTag("og:locale", "en_US");
     setMetaTag("og:site_name", SITE_NAME);
 
     setMetaTag("twitter:card", "summary_large_image", "name");

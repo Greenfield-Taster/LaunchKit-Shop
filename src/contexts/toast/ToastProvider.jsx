@@ -62,7 +62,7 @@ export const ToastProvider = ({ children }) => {
                     type="button"
                     className="toast-item__close"
                     onClick={() => dismiss(item.id)}
-                    aria-label="Закрити сповіщення"
+                    aria-label="Dismiss notification"
                   >
                     <X size={15} />
                   </button>

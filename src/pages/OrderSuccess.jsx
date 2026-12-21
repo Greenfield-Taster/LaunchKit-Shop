@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { CheckCircle, Package, Truck, CreditCard, ArrowRight } from "lucide-react";
 import { useOrders } from "../hooks/useOrders";
+import { useCart } from "../hooks/useCart";
 import usePageMeta from "../hooks/usePageMeta";
 import { SEO } from "../utils/seoData";
 import "../styles/pages/_order-success.scss";
@@ -9,6 +10,7 @@ const OrderSuccess = () => {
   usePageMeta(SEO.orderSuccess);
   const { orderId } = useParams();
   const { getOrderById } = useOrders();
+  const { currency } = useCart();
 
   const order = getOrderById(orderId);
 
@@ -19,10 +21,10 @@ const OrderSuccess = () => {
           <CheckCircle size={48} />
         </div>
 
-        <h1 className="order-success__title">Дякуємо за замовлення!</h1>
+        <h1 className="order-success__title">Thank you for your order!</h1>
         <p className="order-success__subtitle">
-          Ваше замовлення <strong>{order?.id || orderId}</strong> прийнято в
-          обробку. Наш менеджер зв'яжеться з вами найближчим часом.
+          Order <strong>{order?.id || orderId}</strong> has been confirmed and
+          is being prepared. We&apos;ll send shipping updates shortly.
         </p>
 
         {order && (
@@ -31,7 +33,7 @@ const OrderSuccess = () => {
               <div className="order-success__meta-item">
                 <Truck size={18} />
                 <div>
-                  <span className="order-success__meta-label">Доставка</span>
+                  <span className="order-success__meta-label">Shipping</span>
                   <strong>{order.deliveryMethod}</strong>
                   {order.deliveryAddress && <p>{order.deliveryAddress}</p>}
                 </div>
@@ -40,7 +42,7 @@ const OrderSuccess = () => {
               <div className="order-success__meta-item">
                 <CreditCard size={18} />
                 <div>
-                  <span className="order-success__meta-label">Оплата</span>
+                  <span className="order-success__meta-label">Payment</span>
                   <strong>{order.paymentMethod}</strong>
                 </div>
               </div>
@@ -53,29 +55,35 @@ const OrderSuccess = () => {
                     <Package size={16} />
                     <span>
                       {item.name}
-                      {item.variant ? ` (${item.variant})` : ""} ×{" "}
+                      {item.variant ? ` (${item.variant})` : ""} &times;{" "}
                       {item.quantity}
                     </span>
                   </div>
-                  <strong>{item.total.toLocaleString("uk-UA")} ₴</strong>
+                  <strong>
+                    {currency}
+                    {item.total.toLocaleString("en-US")}
+                  </strong>
                 </div>
               ))}
             </div>
 
             <div className="order-success__total">
-              <span>Разом до сплати:</span>
-              <strong>{order.total.toLocaleString("uk-UA")} ₴</strong>
+              <span>Total:</span>
+              <strong>
+                {currency}
+                {order.total.toLocaleString("en-US")}
+              </strong>
             </div>
           </div>
         )}
 
         <div className="order-success__actions">
           <Link to="/profile" className="btn btn-primary">
-            Мої замовлення
+            View My Orders
             <ArrowRight size={16} />
           </Link>
           <Link to="/catalog" className="btn btn-ghost">
-            Продовжити покупки
+            Continue Shopping
           </Link>
         </div>
       </div>

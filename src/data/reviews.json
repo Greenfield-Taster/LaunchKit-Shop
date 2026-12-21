@@ -2,65 +2,65 @@
   {
     "id": 1,
     "productId": 1,
-    "author": "Олена К.",
+    "author": "Elena K.",
     "rating": 5,
     "date": "2025-12-15",
-    "comment": "Чудовий товар! Якість на висоті, доставка швидка. Рекомендую всім."
+    "comment": "Fantastic quality and super fast shipping. Feels sturdy and looks even better in person."
   },
   {
     "id": 2,
     "productId": 1,
-    "author": "Андрій М.",
+    "author": "Andrew M.",
     "rating": 4,
     "date": "2025-11-28",
-    "comment": "Гарна якість за свою ціну. Упаковка була надійною, все дійшло без пошкоджень."
+    "comment": "Great value for the price. Packaging was secure and everything arrived in spotless condition."
   },
   {
     "id": 3,
     "productId": 2,
-    "author": "Марія Т.",
+    "author": "Maria T.",
     "rating": 5,
     "date": "2026-01-10",
-    "comment": "Замовляла вже вдруге, все так само чудово. Дуже задоволена покупкою!"
+    "comment": "Ordered a second one as a gift — consistent build quality and effortless checkout."
   },
   {
     "id": 4,
     "productId": 2,
-    "author": "Дмитро П.",
-    "rating": 3,
+    "author": "Daniel P.",
+    "rating": 4,
     "date": "2025-12-03",
-    "comment": "Товар непоганий, але очікував трохи більше за таку ціну. Загалом нормально."
+    "comment": "Solid everyday option. Clean design and comfortable to use right out of the box."
   },
   {
     "id": 5,
     "productId": 3,
-    "author": "Ірина В.",
+    "author": "Irene V.",
     "rating": 5,
     "date": "2026-01-22",
-    "comment": "Ідеальне співвідношення ціни та якості. Користуюся щодня, жодних нарікань."
+    "comment": "Unbeatable price-to-quality ratio. I use it daily without a single complaint."
   },
   {
     "id": 6,
     "productId": 3,
-    "author": "Сергій Л.",
+    "author": "Sam L.",
     "rating": 4,
     "date": "2026-02-05",
-    "comment": "Все подобається, матеріали приємні. Доставили швидко, менеджер був ввічливий."
+    "comment": "Materials feel pleasant and durable. Delivery was right on schedule."
   },
   {
     "id": 7,
     "productId": 4,
-    "author": "Наталія Г.",
+    "author": "Natalie G.",
     "rating": 5,
     "date": "2026-02-14",
-    "comment": "Преміальна якість, відчувається у кожній деталі. Варте кожної гривні!"
+    "comment": "Truly premium craftsmanship in every detail. Worth every dollar!"
   },
   {
     "id": 8,
     "productId": 5,
-    "author": "Олексій Ш.",
+    "author": "Alex S.",
     "rating": 4,
     "date": "2026-02-20",
-    "comment": "Цікава новинка, функціонал вражає. Єдине — хотілося б більше варіантів кольорів."
+    "comment": "Impressive upgrade over older models. Love the Cobalt finish."
   }
 ]

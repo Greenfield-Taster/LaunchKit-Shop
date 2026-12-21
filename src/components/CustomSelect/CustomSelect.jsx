@@ -31,7 +31,7 @@ const CustomSelect = ({ value, onChange, options }) => {
         onClick={() => setIsOpen(!isOpen)}
       >
         <span className="custom-select__value">
-          {selectedOption ? selectedOption.label : "Оберіть..."}
+          {selectedOption ? selectedOption.label : "Select..."}
         </span>
         <ChevronDown
           className={`custom-select__icon ${isOpen ? "custom-select__icon--open" : ""}`}

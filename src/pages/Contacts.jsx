@@ -55,33 +55,29 @@ const Contacts = () => {
     switch (name) {
       case "name":
         if (!value.trim()) {
-          error = "Будь ласка, введіть ваше ім'я";
+          error = "Please enter your name";
         } else if (value.trim().length < 2) {
-          error = "Ім'я має містити мінімум 2 символи";
+          error = "Name must be at least 2 characters";
         } else if (value.trim().length > 50) {
-          error = "Ім'я має містити максимум 50 символів";
-        } else if (!/^[а-яА-ЯіІїЇєЄґҐa-zA-Z\s'-]+$/.test(value)) {
-          error = "Ім'я може містити тільки літери";
+          error = "Name cannot exceed 50 characters";
         }
         break;
 
       case "email":
         if (!value.trim()) {
-          error = "Будь ласка, введіть email";
-        } else if (
-          !/^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/.test(value)
-        ) {
-          error = "Некоректний формат email";
+          error = "Please enter your email";
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          error = "Invalid email format";
         }
         break;
 
       case "message":
         if (!value.trim()) {
-          error = "Будь ласка, введіть повідомлення";
+          error = "Please enter a message";
         } else if (value.trim().length < 10) {
-          error = "Повідомлення має містити мінімум 10 символів";
+          error = "Message must be at least 10 characters";
         } else if (value.trim().length > 500) {
-          error = "Повідомлення має містити максимум 500 символів";
+          error = "Message cannot exceed 500 characters";
         }
         break;
 
@@ -162,7 +158,7 @@ const Contacts = () => {
           message: false,
         });
 
-        toast?.success("Дякуємо! Ваше повідомлення надіслано.");
+        toast?.success("Thank you! Your message has been sent.");
 
         setTimeout(() => {
           setSubmitSuccess(false);
@@ -174,24 +170,24 @@ const Contacts = () => {
   return (
     <div className="contacts">
       <div className="container">
-        <h1 className="contacts__title">Контакти</h1>
+        <h1 className="contacts__title">Contact Us</h1>
         <p className="contacts__subtitle">
-          Ми завжди раді відповісти на ваші запитання та допомогти вам
+          Have a question or need help with an order? We&apos;re here for you.
         </p>
 
         <div className="contacts__content">
           <div className="contacts__form-section">
             <div className="contacts__card">
-              <h2 className="contacts__card-title">Зв'язатися з нами</h2>
+              <h2 className="contacts__card-title">Send a Message</h2>
               <p className="contacts__card-description">
-                Заповніть форму нижче, і ми зв'яжемось з вами найближчим часом.
-                Всі поля обов'язкові для заповнення.
+                Fill out the form below and our team will get back to you as
+                soon as possible. All fields are required.
               </p>
 
               {submitSuccess && (
                 <div className="contacts__success-message">
-                  Дякуємо! Ваше повідомлення успішно надіслано. Ми зв'яжемось з
-                  вами найближчим часом.
+                  Thank you! Your message was sent successfully. We&apos;ll be
+                  in touch shortly.
                 </div>
               )}
 
@@ -202,12 +198,12 @@ const Contacts = () => {
               >
                 <div className="contacts__form-group">
                   <label className="contacts__label">
-                    Ваше ім'я <span className="contacts__required">*</span>
+                    Your Name <span className="contacts__required">*</span>
                   </label>
                   <input
                     type="text"
                     name="name"
-                    placeholder="Введіть ваше ім'я"
+                    placeholder="Jane Doe"
                     value={formData.name}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -225,8 +221,7 @@ const Contacts = () => {
 
                 <div className="contacts__form-group">
                   <label className="contacts__label">
-                    Електронна пошта
-                    <span className="contacts__required">*</span>
+                    Email <span className="contacts__required">*</span>
                   </label>
                   <input
                     type="email"
@@ -249,11 +244,11 @@ const Contacts = () => {
 
                 <div className="contacts__form-group">
                   <label className="contacts__label">
-                    Повідомлення <span className="contacts__required">*</span>
+                    Message <span className="contacts__required">*</span>
                   </label>
                   <textarea
                     name="message"
-                    placeholder="Напишіть ваше повідомлення..."
+                    placeholder="How can we help?"
                     value={formData.message}
                     onChange={handleChange}
                     onBlur={handleBlur}
@@ -271,18 +266,20 @@ const Contacts = () => {
 
                 <button
                   type="submit"
-                  className={`contacts__submit-btn${submitSuccess ? " contacts__submit-btn--sent" : ""}`}
+                  className={`contacts__submit-btn${
+                    submitSuccess ? " contacts__submit-btn--sent" : ""
+                  }`}
                   disabled={isSubmitting || submitSuccess}
                 >
                   {isSubmitting
-                    ? "Надсилання..."
+                    ? "Sending..."
                     : submitSuccess
-                      ? "Надіслано"
-                      : "Надіслати"}
+                      ? "Sent"
+                      : "Send Message"}
                 </button>
 
                 <p className="contacts__form-note">
-                  Або напишіть нам у Telegram/Viber
+                  Or reach us directly via phone or social channels
                 </p>
               </form>
             </div>
@@ -290,10 +287,10 @@ const Contacts = () => {
 
           <div className="contacts__info-section">
             <div className="contacts__card contacts__info-card">
-              <h2 className="contacts__card-title">Контактні дані</h2>
+              <h2 className="contacts__card-title">Store Details</h2>
               <div className="contacts__info-list">
                 <div className="contacts__info-item">
-                  <span className="contacts__info-label">Телефон:</span>
+                  <span className="contacts__info-label">Phone:</span>
                   <div className="contacts__info-values">
                     {STORE_INFO.phones.map((phone, i) => (
                       <a
@@ -318,21 +315,21 @@ const Contacts = () => {
                 </div>
 
                 <div className="contacts__info-item">
-                  <span className="contacts__info-label">Адреса:</span>
+                  <span className="contacts__info-label">Address:</span>
                   <span className="contacts__info-text">
                     {STORE_INFO.address}
                   </span>
                 </div>
 
                 <div className="contacts__info-item">
-                  <span className="contacts__info-label">Графік:</span>
+                  <span className="contacts__info-label">Hours:</span>
                   <span className="contacts__info-text">
                     {STORE_INFO.schedule}
                   </span>
                 </div>
 
                 <div className="contacts__info-item contacts__info-item--socials">
-                  <span className="contacts__info-label">Соцмережі:</span>
+                  <span className="contacts__info-label">Socials:</span>
                   <div className="contacts__social">
                     <a
                       href={STORE_INFO.social.telegram}
@@ -396,7 +393,7 @@ const Contacts = () => {
         </div>
 
         <section id="faq" className="contacts__faq-section">
-          <h2 className="contacts__section-title">Часті питання</h2>
+          <h2 className="contacts__section-title">Frequently Asked Questions</h2>
           <FAQ items={faqData} />
         </section>
       </div>

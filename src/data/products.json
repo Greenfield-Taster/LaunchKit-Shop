@@ -1,22 +1,22 @@
 [
   {
     "id": 1,
-    "name": "Товар Преміум",
-    "description": "Високоякісний товар з преміальних матеріалів. Ідеальний вибір для вимогливих покупців.",
-    "price": 2400,
-    "oldPrice": 3000,
+    "name": "Premium Edition",
+    "description": "Crafted from premium materials with meticulous attention to detail. Built for everyday reliability and lasting comfort.",
+    "price": 120,
+    "oldPrice": 150,
     "category": ["popular", "sale"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "variants": [
-      { "name": "Колір", "options": ["Графіт", "Пісочний", "Молочний"] },
-      { "name": "Розмір", "options": ["S", "M", "L"] }
+      { "name": "Color", "options": ["Graphite", "Sand", "Ivory"] },
+      { "name": "Size", "options": ["S", "M", "L"] }
     ],
     "characteristics": [
-      { "key": "Матеріал", "value": "Натуральний" },
-      { "key": "Вага", "value": "1.2 кг" },
-      { "key": "Колір", "value": "Графіт / Пісочний / Молочний" },
-      { "key": "Виробник", "value": "Україна" }
+      { "key": "Material", "value": "Natural Blend" },
+      { "key": "Weight", "value": "1.2 kg" },
+      { "key": "Color", "value": "Graphite / Sand / Ivory" },
+      { "key": "Warranty", "value": "24 months" }
     ],
     "inStock": true,
     "rating": 4.8,
@@ -24,20 +24,20 @@
   },
   {
     "id": 2,
-    "name": "Товар Класик",
-    "description": "Перевірена часом класична модель. Надійність та простота у використанні за доступною ціною.",
-    "price": 1200,
+    "name": "Classic Essential",
+    "description": "A timeless classic designed for effortless daily use, combining durability with understated style.",
+    "price": 65,
     "category": ["popular"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "variants": [
-      { "name": "Розмір", "options": ["Стандарт", "Максі"] }
+      { "name": "Size", "options": ["Standard", "Large"] }
     ],
     "characteristics": [
-      { "key": "Матеріал", "value": "Комбінований" },
-      { "key": "Вага", "value": "0.8 кг" },
-      { "key": "Розмір", "value": "Стандартний" },
-      { "key": "Гарантія", "value": "12 місяців" }
+      { "key": "Material", "value": "Composite" },
+      { "key": "Weight", "value": "0.8 kg" },
+      { "key": "Size", "value": "Standard" },
+      { "key": "Warranty", "value": "12 months" }
     ],
     "inStock": true,
     "rating": 4.5,
@@ -45,16 +45,16 @@
   },
   {
     "id": 3,
-    "name": "Товар Стандарт",
-    "description": "Універсальне рішення для щоденного використання. Оптимальне поєднання якості та ціни.",
-    "price": 800,
+    "name": "Everyday Standard",
+    "description": "Versatile, lightweight, and dependable — an ideal balance of practical design and value.",
+    "price": 42,
     "category": ["popular", "new"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "characteristics": [
-      { "key": "Матеріал", "value": "Синтетичний" },
-      { "key": "Вага", "value": "0.5 кг" },
-      { "key": "Колір", "value": "Білий" }
+      { "key": "Material", "value": "Engineered Polymer" },
+      { "key": "Weight", "value": "0.5 kg" },
+      { "key": "Color", "value": "White" }
     ],
     "inStock": true,
     "rating": 4.2,
@@ -62,22 +62,22 @@
   },
   {
     "id": 4,
-    "name": "Товар Люкс",
-    "description": "Ексклюзивна модель преміум-класу з унікальним дизайном. Створена для тих, хто цінує найкраще.",
-    "price": 4800,
-    "oldPrice": 5200,
+    "name": "Signature Luxe",
+    "description": "Flagship craftsmanship with a refined silhouette and upgraded finish for discerning customers.",
+    "price": 240,
+    "oldPrice": 280,
     "category": ["sale"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png", "/image-placeholder-2.png"],
     "variants": [
-      { "name": "Колір", "options": ["Чорний онікс", "Бронза"] }
+      { "name": "Finish", "options": ["Matte Onyx", "Brushed Bronze"] }
     ],
     "characteristics": [
-      { "key": "Матеріал", "value": "Преміальний" },
-      { "key": "Вага", "value": "2.1 кг" },
-      { "key": "Колір", "value": "Чорний" },
-      { "key": "Виробник", "value": "Італія" },
-      { "key": "Гарантія", "value": "24 місяці" }
+      { "key": "Material", "value": "Anodized Alloy" },
+      { "key": "Weight", "value": "2.1 kg" },
+      { "key": "Finish", "value": "Matte Onyx" },
+      { "key": "Origin", "value": "Italy" },
+      { "key": "Warranty", "value": "24 months" }
     ],
     "inStock": true,
     "rating": 4.9,
@@ -85,20 +85,20 @@
   },
   {
     "id": 5,
-    "name": "Товар Ультра",
-    "description": "Інноваційна модель з покращеними характеристиками. Найновіші технології для максимального комфорту.",
-    "price": 3500,
+    "name": "Ultra Series",
+    "description": "Next-generation ergonomics and upgraded performance engineered for demanding workflows.",
+    "price": 175,
     "category": ["new"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "variants": [
-      { "name": "Колір", "options": ["Синій", "Сріблястий", "Графіт"] }
+      { "name": "Color", "options": ["Cobalt", "Silver", "Slate"] }
     ],
     "characteristics": [
-      { "key": "Матеріал", "value": "Композитний" },
-      { "key": "Вага", "value": "1.5 кг" },
-      { "key": "Колір", "value": "Синій" },
-      { "key": "Розмір", "value": "Великий" }
+      { "key": "Material", "value": "Carbon Composite" },
+      { "key": "Weight", "value": "1.5 kg" },
+      { "key": "Color", "value": "Cobalt" },
+      { "key": "Size", "value": "Large" }
     ],
     "inStock": true,
     "rating": 4.7,
@@ -106,17 +106,17 @@
   },
   {
     "id": 6,
-    "name": "Товар Оптима",
-    "description": "Збалансована модель для практичних покупців. Все необхідне без зайвих витрат.",
-    "price": 1500,
-    "oldPrice": 1900,
+    "name": "Optima Balance",
+    "description": "Smart, practical construction offering all core features without unnecessary complexity.",
+    "price": 78,
+    "oldPrice": 98,
     "category": ["popular", "sale"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "characteristics": [
-      { "key": "Матеріал", "value": "Натуральний" },
-      { "key": "Вага", "value": "0.9 кг" },
-      { "key": "Виробник", "value": "Україна" }
+      { "key": "Material", "value": "Natural Cotton Blend" },
+      { "key": "Weight", "value": "0.9 kg" },
+      { "key": "Warranty", "value": "12 months" }
     ],
     "inStock": true,
     "rating": 4.4,
@@ -124,17 +124,17 @@
   },
   {
     "id": 7,
-    "name": "Товар Еко",
-    "description": "Екологічно чистий товар з натуральних матеріалів. Безпечний для здоров'я та довкілля.",
-    "price": 2100,
+    "name": "Eco Pure",
+    "description": "Sustainably sourced and responsibly manufactured using 100% certified organic materials.",
+    "price": 110,
     "category": ["new"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "characteristics": [
-      { "key": "Матеріал", "value": "100% органічний" },
-      { "key": "Вага", "value": "0.7 кг" },
-      { "key": "Колір", "value": "Зелений" },
-      { "key": "Сертифікат", "value": "ISO 14001" }
+      { "key": "Material", "value": "100% Organic" },
+      { "key": "Weight", "value": "0.7 kg" },
+      { "key": "Color", "value": "Sage Green" },
+      { "key": "Certification", "value": "ISO 14001" }
     ],
     "inStock": false,
     "rating": 4.6,
@@ -142,21 +142,21 @@
   },
   {
     "id": 8,
-    "name": "Товар Про",
-    "description": "Професійна модель для досвідчених користувачів. Розширений функціонал та підвищена надійність.",
-    "price": 3800,
+    "name": "Studio Pro",
+    "description": "Professional-grade build with extended capabilities and reinforced components for heavy use.",
+    "price": 195,
     "category": ["popular"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png", "/image-placeholder-2.png"],
     "variants": [
-      { "name": "Комплектація", "options": ["Базова", "Pro Kit"] }
+      { "name": "Bundle", "options": ["Core Unit", "Pro Kit"] }
     ],
     "characteristics": [
-      { "key": "Матеріал", "value": "Посилений" },
-      { "key": "Вага", "value": "1.8 кг" },
-      { "key": "Колір", "value": "Темно-сірий" },
-      { "key": "Розмір", "value": "Великий" },
-      { "key": "Гарантія", "value": "36 місяців" }
+      { "key": "Material", "value": "Reinforced Frame" },
+      { "key": "Weight", "value": "1.8 kg" },
+      { "key": "Color", "value": "Charcoal" },
+      { "key": "Size", "value": "Full" },
+      { "key": "Warranty", "value": "36 months" }
     ],
     "inStock": true,
     "rating": 4.9,
@@ -164,17 +164,17 @@
   },
   {
     "id": 9,
-    "name": "Товар Лайт",
-    "description": "Легка та компактна модель для мобільного використання. Зручно брати з собою в подорож.",
-    "price": 650,
+    "name": "Travel Lite",
+    "description": "Compact, featherweight design tailored for travel, commuting, and effortless portability.",
+    "price": 35,
     "category": ["new", "sale"],
-    "oldPrice": 900,
+    "oldPrice": 48,
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "characteristics": [
-      { "key": "Матеріал", "value": "Полімерний" },
-      { "key": "Вага", "value": "0.3 кг" },
-      { "key": "Колір", "value": "Бежевий" }
+      { "key": "Material", "value": " Ripstop Nylon" },
+      { "key": "Weight", "value": "0.3 kg" },
+      { "key": "Color", "value": "Sandstone" }
     ],
     "inStock": true,
     "rating": 4.1,
@@ -182,17 +182,17 @@
   },
   {
     "id": 10,
-    "name": "Товар Комфорт",
-    "description": "Створений з турботою про ваш комфорт. Ергономічний дизайн та приємні матеріали на дотик.",
-    "price": 1800,
+    "name": "Comfort Plus",
+    "description": "Ergonomically contoured with soft-touch finishes for all-day comfort at home or in the office.",
+    "price": 92,
     "category": ["popular"],
     "image": "/image-placeholder.png",
     "images": ["/image-placeholder.png", "/image-placeholder-2.png"],
     "characteristics": [
-      { "key": "Матеріал", "value": "Текстильний" },
-      { "key": "Вага", "value": "1.0 кг" },
-      { "key": "Колір", "value": "Коричневий" },
-      { "key": "Виробник", "value": "Україна" }
+      { "key": "Material", "value": "Woven Textile" },
+      { "key": "Weight", "value": "1.0 kg" },
+      { "key": "Color", "value": "Warm Walnut" },
+      { "key": "Warranty", "value": "18 months" }
     ],
     "inStock": false,
     "rating": 4.3,

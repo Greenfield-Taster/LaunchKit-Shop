@@ -22,7 +22,7 @@ const Header = () => {
   const searchRef = useRef(null);
   const searchInputRef = useRef(null);
 
-  const { totals } = useCart();
+  const { totals, currency } = useCart();
   const { isAuthenticated } = useAuth();
   const { wishlist } = useWishlist();
   const location = useLocation();
@@ -126,7 +126,7 @@ const Header = () => {
               to="/"
               className={`header__nav-link ${isActiveLink("/") ? "active" : ""}`}
             >
-              Головна
+              Home
             </Link>
             <Link
               to="/catalog"
@@ -134,7 +134,7 @@ const Header = () => {
                 isActiveLink("/catalog") ? "active" : ""
               }`}
             >
-              Каталог
+              Catalog
             </Link>
             <Link
               to="/contacts"
@@ -142,7 +142,7 @@ const Header = () => {
                 isActiveLink("/contacts") ? "active" : ""
               }`}
             >
-              Контакти
+              Contact
             </Link>
           </nav>
 
@@ -152,7 +152,7 @@ const Header = () => {
                 type="button"
                 className="header__cart"
                 onClick={() => setIsSearchOpen((prev) => !prev)}
-                aria-label="Пошук товарів"
+                aria-label="Search products"
                 aria-expanded={isSearchOpen}
               >
                 <Search size={20} />
@@ -169,7 +169,7 @@ const Header = () => {
                       ref={searchInputRef}
                       type="search"
                       className="header__search-input"
-                      placeholder="Пошук товарів..."
+                      placeholder="Search products..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                     />
@@ -178,7 +178,7 @@ const Header = () => {
                         type="button"
                         className="header__search-clear"
                         onClick={() => setSearchQuery("")}
-                        aria-label="Очистити пошук"
+                        aria-label="Clear search"
                       >
                         <X size={14} />
                       </button>
@@ -206,7 +206,8 @@ const Header = () => {
                                   {product.name}
                                 </span>
                                 <span className="header__search-price">
-                                  {product.price.toLocaleString("uk-UA")} ₴
+                                  {currency}
+                                  {product.price.toLocaleString("en-US")}
                                 </span>
                               </div>
                             </Link>
@@ -216,12 +217,12 @@ const Header = () => {
                             className="header__search-all"
                             onClick={handleSearchSubmit}
                           >
-                            Показати всі результати
+                            View all results
                           </button>
                         </>
                       ) : (
                         <p className="header__search-empty">
-                          Нічого не знайдено за запитом «{searchQuery}»
+                          No results for &ldquo;{searchQuery}&rdquo;
                         </p>
                       )}
                     </div>
@@ -233,7 +234,7 @@ const Header = () => {
             <Link
               to="/wishlist"
               className="header__wishlist"
-              aria-label="Список бажань"
+              aria-label="Wishlist"
             >
               <Heart size={20} />
               {wishlist.length > 0 && (
@@ -246,7 +247,7 @@ const Header = () => {
             <button
               onClick={handleCartClick}
               className="header__cart"
-              aria-label="Відкрити кошик"
+              aria-label="Open cart"
             >
               <ShoppingCart size={20} />
               {totals.itemsCount > 0 && (
@@ -258,10 +259,10 @@ const Header = () => {
               <button
                 onClick={handleAuthClick}
                 className="btn btn-primary btn-sm"
-                title={isAuthenticated ? "Профіль" : "Увійти"}
+                title={isAuthenticated ? "Account" : "Sign in"}
               >
                 <User size={16} />
-                {isAuthenticated ? "Профіль" : "Вхід"}
+                {isAuthenticated ? "Account" : "Sign in"}
               </button>
             </div>
 
@@ -269,7 +270,7 @@ const Header = () => {
               ref={mobileMenuButtonRef}
               className="header__mobile-menu-btn"
               onClick={toggleMobileMenu}
-              aria-label="Відкрити меню"
+              aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -285,7 +286,7 @@ const Header = () => {
                 className={`header__nav-link ${isActiveLink("/") ? "active" : ""}`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Головна
+                Home
               </Link>
               <Link
                 to="/catalog"
@@ -294,7 +295,7 @@ const Header = () => {
                 }`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Каталог
+                Catalog
               </Link>
               <Link
                 to="/contacts"
@@ -303,7 +304,7 @@ const Header = () => {
                 }`}
                 onClick={() => setIsMobileMenuOpen(false)}
               >
-                Контакти
+                Contact
               </Link>
               <div className="header__mobile-divider">
                 <button
@@ -314,7 +315,7 @@ const Header = () => {
                   }}
                 >
                   <User size={16} />
-                  {isAuthenticated ? "Мій профіль" : "Вхід"}
+                  {isAuthenticated ? "My Account" : "Sign in"}
                 </button>
               </div>
             </nav>

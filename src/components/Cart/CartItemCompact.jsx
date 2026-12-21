@@ -3,7 +3,7 @@ import "./CartItemCompact.scss";
 
 const FALLBACK_IMAGE = "/image-placeholder.png";
 
-const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
+const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "$" }) => {
   const { id, cartKey, title, variant, price, qty, image = FALLBACK_IMAGE } = item;
   const itemKey = cartKey || id;
   const [imageLoaded, setImageLoaded] = useState(false);
@@ -55,7 +55,7 @@ const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
           <button
             className="cart-item-compact__remove"
             onClick={handleRemove}
-            aria-label="Видалити товар"
+            aria-label="Remove item"
             type="button"
           >
             <svg
@@ -81,7 +81,7 @@ const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
               className="cart-item-compact__qty-btn"
               onClick={handleDecrement}
               disabled={qty <= 1}
-              aria-label="Зменшити кількість"
+              aria-label="Decrease quantity"
               type="button"
             >
               <svg
@@ -106,13 +106,13 @@ const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
               value={qty}
               onChange={handleQtyChange}
               min="1"
-              aria-label="Кількість"
+              aria-label="Quantity"
             />
 
             <button
               className="cart-item-compact__qty-btn"
               onClick={handleIncrement}
-              aria-label="Збільшити кількість"
+              aria-label="Increase quantity"
               type="button"
             >
               <svg
@@ -134,7 +134,7 @@ const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
 
           <div className="cart-item-compact__price">
             {currency}
-            {itemTotal.toLocaleString("uk-UA")}
+            {itemTotal.toLocaleString("en-US")}
           </div>
         </div>
       </div>
