@@ -6,141 +6,36 @@ import { existsSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
+import {
+  isValidHex,
+  normalizeHex,
+  generatePalette,
+  buildColorBlock,
+  renderTerminalPalettePreview,
+  toPackageSlug,
+  detectPackageManager,
+  parseCliArgs,
+} from "./palette.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const TEMPLATE_DIR = resolve(__dirname, "..");
+const DEFAULT_COLOR = "#a66e4a";
 
-const rl = createInterface({ input: process.stdin, output: process.stdout });
-
-const ask = (question, defaultVal = "") =>
-  new Promise((resolve) => {
-    const suffix = defaultVal ? ` (${defaultVal})` : "";
-    rl.question(`${question}${suffix}: `, (answer) => {
-      resolve(answer.trim() || defaultVal);
+function createPrompter() {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const ask = (question, defaultVal = "") =>
+    new Promise((res) => {
+      const suffix = defaultVal ? ` (${defaultVal})` : "";
+      rl.question(`${question}${suffix}: `, (answer) => {
+        res(answer.trim() || defaultVal);
+      });
     });
-  });
-
-// ========================================
-// COLOR GENERATION
-// ========================================
-
-function hexToHSL(hex) {
-  hex = hex.replace("#", "");
-  const r = parseInt(hex.substring(0, 2), 16) / 255;
-  const g = parseInt(hex.substring(2, 4), 16) / 255;
-  const b = parseInt(hex.substring(4, 6), 16) / 255;
-
-  const max = Math.max(r, g, b),
-    min = Math.min(r, g, b);
-  let h,
-    s,
-    l = (max + min) / 2;
-
-  if (max === min) {
-    h = s = 0;
-  } else {
-    const d = max - min;
-    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-    switch (max) {
-      case r:
-        h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
-        break;
-      case g:
-        h = ((b - r) / d + 2) / 6;
-        break;
-      case b:
-        h = ((r - g) / d + 4) / 6;
-        break;
-    }
-  }
-  return { h: h * 360, s: s * 100, l: l * 100 };
+  return { rl, ask };
 }
 
-function hslToHex(h, s, l) {
-  h = ((h % 360) + 360) % 360;
-  s = Math.max(0, Math.min(100, s)) / 100;
-  l = Math.max(0, Math.min(100, l)) / 100;
-
-  const a = s * Math.min(l, 1 - l);
-  const f = (n) => {
-    const k = (n + h / 30) % 12;
-    const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-    return Math.round(255 * color)
-      .toString(16)
-      .padStart(2, "0");
-  };
-  return `#${f(0)}${f(8)}${f(4)}`;
+function escapeJsString(str) {
+  return String(str).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
-
-function generatePalette(hex) {
-  const base = hexToHSL(hex);
-
-  const primary = {
-    50: hslToHex(base.h, Math.min(base.s * 0.3, 30), 96),
-    100: hslToHex(base.h, Math.min(base.s * 0.4, 35), 91),
-    200: hslToHex(base.h, Math.min(base.s * 0.5, 40), 82),
-    300: hslToHex(base.h, base.s * 0.7, 68),
-    400: hslToHex(base.h, base.s * 0.85, 55),
-    500: hslToHex(base.h, base.s, base.l),
-    600: hslToHex(base.h, base.s * 1.05, base.l * 0.82),
-    700: hslToHex(base.h, base.s * 1.1, base.l * 0.65),
-    800: hslToHex(base.h, base.s * 1.1, base.l * 0.45),
-    900: hslToHex(base.h, base.s * 1.1, base.l * 0.28),
-  };
-
-  const secH = (base.h + 180) % 360;
-  const secondary = {
-    50: hslToHex(secH, Math.min(base.s * 0.3, 30), 96),
-    100: hslToHex(secH, Math.min(base.s * 0.4, 35), 91),
-    200: hslToHex(secH, Math.min(base.s * 0.5, 40), 82),
-    300: hslToHex(secH, base.s * 0.7, 68),
-    400: hslToHex(secH, base.s * 0.85, 55),
-    500: hslToHex(secH, base.s * 0.9, base.l),
-    600: hslToHex(secH, base.s * 0.95, base.l * 0.82),
-    700: hslToHex(secH, base.s, base.l * 0.65),
-    800: hslToHex(secH, base.s, base.l * 0.45),
-    900: hslToHex(secH, base.s, base.l * 0.28),
-  };
-
-  const neutralSat = Math.min(base.s * 0.15, 8);
-  const neutrals = {
-    0: "#ffffff",
-    50: hslToHex(base.h, neutralSat, 98),
-    100: hslToHex(base.h, neutralSat, 96),
-    200: hslToHex(base.h, neutralSat * 0.9, 91),
-    300: hslToHex(base.h, neutralSat * 0.8, 86),
-    400: hslToHex(base.h, neutralSat * 0.7, 68),
-    500: hslToHex(base.h, neutralSat * 0.6, 52),
-    600: hslToHex(base.h, neutralSat * 0.5, 38),
-    700: hslToHex(base.h, neutralSat * 0.4, 28),
-    800: hslToHex(base.h, neutralSat * 0.4, 18),
-    900: hslToHex(base.h, neutralSat * 0.3, 10),
-  };
-
-  return { primary, secondary, neutrals };
-}
-
-function buildColorBlock(palette) {
-  const lines = [];
-
-  const addGroup = (prefix, obj) => {
-    Object.entries(obj).forEach(([k, v]) => {
-      lines.push(`$${prefix}-${k}: ${v};`);
-    });
-  };
-
-  addGroup("brand-primary", palette.primary);
-  lines.push("");
-  addGroup("brand-secondary", palette.secondary);
-  lines.push("");
-  addGroup("neutral", palette.neutrals);
-
-  return lines.join("\n");
-}
-
-// ========================================
-// FILE OPERATIONS
-// ========================================
 
 async function applyColors(projectDir, hex) {
   const varsFile = resolve(projectDir, "src/styles/_variables.scss");
@@ -149,36 +44,46 @@ async function applyColors(projectDir, hex) {
   const palette = generatePalette(hex);
   const newColors = buildColorBlock(palette);
 
-  // Replace from first $brand-primary to last $neutral line
   content = content.replace(
     /\$brand-primary-50:[\s\S]*?\$neutral-900:[^;]*;/,
     newColors
   );
 
+  content = content.replace(
+    /\$color-text-on-primary:[^;]*;/,
+    `$color-text-on-primary: ${palette.onPrimary};`
+  );
+
   await writeFile(varsFile, content, "utf-8");
+
+  const faviconFile = resolve(projectDir, "public/favicon.svg");
+  if (existsSync(faviconFile)) {
+    let svg = await readFile(faviconFile, "utf-8");
+    svg = svg
+      .replace(/fill="#[0-9a-fA-F]{6}"/, `fill="${palette.primary[500]}"`)
+      .replace(/stroke="#[0-9a-fA-F]{6}"/g, `stroke="${palette.onPrimary}"`);
+    await writeFile(faviconFile, svg, "utf-8");
+  }
+
+  return palette;
 }
 
-async function updatePackageJson(projectDir, projectName) {
+async function updatePackageJson(projectDir, packageSlug) {
   const pkgFile = resolve(projectDir, "package.json");
-  let content = await readFile(pkgFile, "utf-8");
-  const pkg = JSON.parse(content);
+  const pkg = JSON.parse(await readFile(pkgFile, "utf-8"));
 
-  const devOnly = ["@vitejs/plugin-react", "sass", "vite"];
-
-  const dependencies = {};
+  const templateOnlyDeps = ["vitest"];
   const devDependencies = {};
-
   for (const [name, version] of Object.entries(pkg.devDependencies || {})) {
-    if (devOnly.includes(name)) {
+    if (!templateOnlyDeps.includes(name)) {
       devDependencies[name] = version;
-    } else {
-      dependencies[name] = version;
     }
   }
 
   const newPkg = {
-    name: projectName,
+    name: packageSlug,
     version: "0.1.0",
+    private: true,
     type: "module",
     scripts: {
       dev: "vite",
@@ -186,120 +91,244 @@ async function updatePackageJson(projectDir, projectName) {
       lint: "eslint .",
       preview: "vite preview",
     },
-    dependencies,
+    dependencies: pkg.dependencies || {},
     devDependencies,
   };
 
   await writeFile(pkgFile, JSON.stringify(newPkg, null, 2) + "\n", "utf-8");
 }
 
-async function updateSeoData(projectDir, projectName) {
+async function updateProjectBranding(projectDir, brandName) {
+  const safeBrand = escapeJsString(brandName);
+
+  // 1. seoData.js
   const seoFile = resolve(projectDir, "src/utils/seoData.js");
-  let content = await readFile(seoFile, "utf-8");
-
-  // Replace SITE_NAME
-  content = content.replace(
-    /export const SITE_NAME = ".*?";/,
-    `export const SITE_NAME = "${projectName}";`
-  );
-
-  // Replace site name in SEO entries
-  content = content.replace(/My Shop/g, projectName);
-
-  await writeFile(seoFile, content, "utf-8");
-}
-
-function isValidHex(hex) {
-  return /^#?[0-9a-fA-F]{6}$/.test(hex);
-}
-
-function normalizeHex(hex) {
-  return hex.startsWith("#") ? hex : `#${hex}`;
-}
-
-// ========================================
-// MAIN
-// ========================================
-
-async function main() {
-  console.log("");
-  console.log("  LaunchKit Shop - створення нового проекту");
-  console.log("  ==========================================");
-  console.log("");
-
-  // 1. Project name
-  const projectName = await ask("Назва проекту");
-  if (!projectName) {
-    console.log("Назва проекту обов'язкова.");
-    rl.close();
-    process.exit(1);
+  if (existsSync(seoFile)) {
+    let seo = await readFile(seoFile, "utf-8");
+    seo = seo.replace(
+      /export const SITE_NAME = ".*?";/,
+      `export const SITE_NAME = "${safeBrand}";`
+    );
+    await writeFile(seoFile, seo, "utf-8");
   }
 
-  const projectDir = resolve(process.cwd(), projectName);
+  // 2. storeInfo.js
+  const storeFile = resolve(projectDir, "src/utils/storeInfo.js");
+  if (existsSync(storeFile)) {
+    let store = await readFile(storeFile, "utf-8");
+    store = store.replace(/name:\s*".*?"/, `name: "${safeBrand}"`);
+    await writeFile(storeFile, store, "utf-8");
+  }
+
+  // 3. index.html
+  const htmlFile = resolve(projectDir, "index.html");
+  if (existsSync(htmlFile)) {
+    let html = await readFile(htmlFile, "utf-8");
+    html = html.replace(/<title>.*?<\/title>/, `<title>${brandName}</title>`);
+    await writeFile(htmlFile, html, "utf-8");
+  }
+}
+
+async function writeGeneratedReadme(projectDir, brandName, packageSlug, brandColor, pm) {
+  const runCmd = pm === "npm" ? "npm run" : pm;
+  const content = `# ${brandName}
+
+E-commerce storefront scaffolded with [\`@greenfield-taster/launchkit-shop\`](https://www.npmjs.com/package/@greenfield-taster/launchkit-shop).
+
+- **Brand primary color:** \`${brandColor}\`
+- **Package name:** \`${packageSlug}\`
+
+## Getting started
+
+\`\`\`bash
+${pm} install
+${runCmd} dev
+\`\`\`
+
+## Scripts
+
+- \`${runCmd} dev\` — start the Vite development server
+- \`${runCmd} build\` — build the production bundle into \`dist/\`
+- \`${runCmd} preview\` — preview the production build locally
+- \`${runCmd} lint\` — run ESLint checks
+
+## Customization guide
+
+- **Store contact details & brand name:** \`src/utils/storeInfo.js\`
+- **SEO titles & metadata:** \`src/utils/seoData.js\`
+- **Mock catalog & categories:** \`src/data/products.json\`, \`src/data/categories.json\`
+- **External REST API integration:** set \`VITE_API_URL\` in \`.env\` (see \`.env.example\`)
+- **Design tokens & color scales:** \`src/styles/_variables.scss\`
+`;
+  await writeFile(resolve(projectDir, "README.md"), content, "utf-8");
+}
+
+export async function scaffoldShop({
+  rawName,
+  brandName,
+  brandColor,
+  cwd = process.cwd(),
+  pm = "npm",
+  install = true,
+  git = false,
+  silent = false,
+}) {
+  const packageSlug = toPackageSlug(rawName);
+  const displayBrand = brandName || rawName.trim();
+  const normalizedColor = normalizeHex(brandColor || DEFAULT_COLOR);
+  const projectDir = resolve(cwd, packageSlug);
 
   if (existsSync(projectDir)) {
-    console.log(`Папка "${projectName}" вже існує.`);
-    rl.close();
-    process.exit(1);
+    throw new Error(`Папка "${packageSlug}" вже існує.`);
   }
 
-  // 2. Brand color
-  console.log("");
-  console.log("  Основний колір бренду — кнопки, акценти, футер.");
-  console.log("  Вся палітра згенерується автоматично.");
-  const colorInput = await ask("Hex колір", "#a66e4a");
-  const brandColor = normalizeHex(colorInput);
-
-  if (!isValidHex(brandColor)) {
-    console.log(`Невірний hex колір: ${brandColor}`);
-    rl.close();
-    process.exit(1);
+  if (!isValidHex(normalizedColor)) {
+    throw new Error(`Невірний hex колір: ${brandColor}`);
   }
-
-  rl.close();
-
-  // 3. Copy template
-  console.log("");
-  console.log(`Створюю проект "${projectName}"...`);
 
   await mkdir(projectDir, { recursive: true });
 
-  const SKIP = ["node_modules", ".git", "dist", "dist-ssr", "docs", "cli", ".claude", ".env"];
+  const SKIP = [
+    "node_modules",
+    ".git",
+    ".github",
+    "dist",
+    "dist-ssr",
+    "coverage",
+    "docs",
+    "cli",
+    "tests",
+    ".claude",
+    ".env",
+    ".npmignore",
+    ".gitignore",
+    "gitignore.template",
+    "package-lock.json",
+    "LICENSE",
+    "README.md",
+  ];
 
   await cp(TEMPLATE_DIR, projectDir, {
     recursive: true,
     filter: (src) => {
-      const name = src.replace(TEMPLATE_DIR, "").replace(/\\/g, "/").split("/")[1];
-      return !SKIP.includes(name);
+      if (src === TEMPLATE_DIR) return true;
+      const rel = src.slice(TEMPLATE_DIR.length).replace(/\\/g, "/");
+      const topSegment = rel.split("/").filter(Boolean)[0];
+      return !SKIP.includes(topSegment);
     },
   });
 
-  // 4. Update project name
-  console.log("Оновлюю назву проекту...");
-  await updatePackageJson(projectDir, projectName);
-  await updateSeoData(projectDir, projectName);
-
-  // 5. Generate colors
-  if (brandColor !== "#a66e4a") {
-    console.log(`Генерую кольорову палітру з ${brandColor}...`);
-    await applyColors(projectDir, brandColor);
+  const gitignoreTemplate = resolve(TEMPLATE_DIR, "gitignore.template");
+  if (existsSync(gitignoreTemplate)) {
+    await cp(gitignoreTemplate, resolve(projectDir, ".gitignore"));
   }
 
-  // 6. Install dependencies
-  console.log("Встановлюю залежності...");
-  try {
-    execSync("npm install", { cwd: projectDir, stdio: "inherit" });
-  } catch {
-    console.log("npm install не вдалось. Запустіть вручну:");
-    console.log(`  cd ${projectName} && npm install`);
+  await updatePackageJson(projectDir, packageSlug);
+  await updateProjectBranding(projectDir, displayBrand);
+  const palette = await applyColors(projectDir, normalizedColor);
+  await writeGeneratedReadme(projectDir, displayBrand, packageSlug, normalizedColor, pm);
+
+  if (git) {
+    try {
+      execSync("git init", { cwd: projectDir, stdio: "ignore" });
+    } catch {}
   }
 
-  // 7. Done
-  console.log("");
-  console.log("  Готово! Запускайте:");
-  console.log(`  cd ${projectName}`);
-  console.log("  npm run dev");
-  console.log("");
+  if (install) {
+    if (!silent) console.log(`Встановлюю залежності через ${pm}...`);
+    try {
+      execSync(`${pm} install`, { cwd: projectDir, stdio: silent ? "ignore" : "inherit" });
+    } catch {
+      if (!silent) {
+        console.log(`${pm} install не вдалось. Запустіть вручну:`);
+        console.log(`  cd ${packageSlug} && ${pm} install`);
+      }
+    }
+  }
+
+  return { projectDir, packageSlug, displayBrand, palette, normalizedColor };
 }
 
-main();
+async function main() {
+  const cliArgs = parseCliArgs(process.argv.slice(2));
+  const pm = detectPackageManager(cliArgs.pm);
+
+  console.log("");
+  console.log("  LaunchKit Shop — створення нового магазину");
+  console.log("  ==========================================");
+  console.log("");
+
+  let rawName = cliArgs.name;
+  let brandName = cliArgs.brand;
+  let colorInput = cliArgs.color;
+
+  if (!cliArgs.yes && (!rawName || !colorInput)) {
+    const { rl, ask } = createPrompter();
+    try {
+      if (!rawName) {
+        rawName = await ask("Назва проекту / бренду");
+      }
+      if (!rawName) {
+        console.log("Назва проекту обов'язкова.");
+        process.exit(1);
+      }
+
+      console.log("");
+      console.log("  Основний колір бренду — кнопки, акценти, футер.");
+      console.log("  Вся палітра та контраст тексту згенеруються автоматично.");
+      if (!colorInput) {
+        colorInput = await ask("Hex колір", DEFAULT_COLOR);
+      }
+    } finally {
+      rl.close();
+    }
+  } else {
+    rawName = rawName || "my-shop";
+    colorInput = colorInput || DEFAULT_COLOR;
+  }
+
+  if (!isValidHex(colorInput)) {
+    console.log(`Невірний hex колір: ${colorInput}`);
+    process.exit(1);
+  }
+
+  const normalizedColor = normalizeHex(colorInput);
+  const previewPalette = generatePalette(normalizedColor);
+  console.log("");
+  console.log("  Прев'ю згенерованої палітри:");
+  console.log(renderTerminalPalettePreview(previewPalette));
+  console.log("");
+
+  try {
+    const { packageSlug, displayBrand } = await scaffoldShop({
+      rawName,
+      brandName,
+      brandColor: normalizedColor,
+      pm,
+      install: cliArgs.install,
+      git: cliArgs.git,
+    });
+
+    const runCmd = pm === "npm" ? "npm run" : pm;
+    console.log("");
+    console.log(`  Готово! Магазин "${displayBrand}" створено в папці "${packageSlug}".`);
+    console.log("  Запускайте:");
+    console.log(`    cd ${packageSlug}`);
+    if (!cliArgs.install) {
+      console.log(`    ${pm} install`);
+    }
+    console.log(`    ${runCmd} dev`);
+    console.log("");
+  } catch (err) {
+    console.error(`Помилка: ${err.message}`);
+    process.exit(1);
+  }
+}
+
+const isDirectRun =
+  process.argv[1] &&
+  resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  main();
+}
