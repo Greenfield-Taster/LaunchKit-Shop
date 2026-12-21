@@ -4,11 +4,17 @@ import { CartContext } from "./CartContext";
 const CART_STORAGE_KEY = "cart";
 const PROMO_STORAGE_KEY = "cart_promo";
 
-const MOCK_PROMO_CODES = {
+export const FREE_SHIPPING_THRESHOLD =
+  Number(import.meta.env?.VITE_FREE_SHIPPING_THRESHOLD) || 2500;
+
+export const PROMO_CODES = {
   SALE10: { discount: 10, type: "percentage" },
   SAVE50: { discount: 50, type: "fixed" },
-  WELCOM: { discount: 15, type: "percentage" },
+  WELCOME: { discount: 15, type: "percentage" },
 };
+
+export const buildCartKey = (id, variant) =>
+  variant ? `${id}::${variant}` : String(id);
 
 const loadFromStorage = (key, fallback) => {
   try {
@@ -19,52 +25,77 @@ const loadFromStorage = (key, fallback) => {
   }
 };
 
+const normalizeStoredItems = (rawItems) => {
+  if (!Array.isArray(rawItems)) return [];
+  return rawItems.map((item) => ({
+    ...item,
+    cartKey: item.cartKey || buildCartKey(item.id, item.variant),
+  }));
+};
+
 export const CartProvider = ({ children, currency = "₴" }) => {
   const [items, setItems] = useState(() =>
-    loadFromStorage(CART_STORAGE_KEY, []),
+    normalizeStoredItems(loadFromStorage(CART_STORAGE_KEY, [])),
   );
   const [promoCode, setPromoCode] = useState(() =>
     loadFromStorage(PROMO_STORAGE_KEY, null),
   );
 
   useEffect(() => {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    } catch {}
   }, [items]);
 
   useEffect(() => {
-    if (promoCode) {
-      localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoCode));
-    } else {
-      localStorage.removeItem(PROMO_STORAGE_KEY);
-    }
+    try {
+      if (promoCode) {
+        localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(promoCode));
+      } else {
+        localStorage.removeItem(PROMO_STORAGE_KEY);
+      }
+    } catch {}
   }, [promoCode]);
 
   const addItem = useCallback((item) => {
+    const addQty = Math.max(1, Number(item.qty) || 1);
+    const key = item.cartKey || buildCartKey(item.id, item.variant);
+
     setItems((prev) => {
-      const existingIndex = prev.findIndex((i) => i.id === item.id);
+      const existingIndex = prev.findIndex(
+        (i) => (i.cartKey || buildCartKey(i.id, i.variant)) === key,
+      );
       if (existingIndex > -1) {
-        const updated = [...prev];
-        updated[existingIndex].qty += item.qty || 1;
-        return updated;
+        return prev.map((existing, idx) =>
+          idx === existingIndex
+            ? { ...existing, qty: existing.qty + addQty }
+            : existing,
+        );
       }
-      return [...prev, { ...item, qty: item.qty || 1 }];
+      return [...prev, { ...item, cartKey: key, qty: addQty }];
     });
   }, []);
 
-  const updateQty = useCallback((id, qty) => {
-    if (qty < 1) {
-      setItems((prev) => prev.filter((item) => item.id !== id));
+  const matchesTarget = (item, targetKeyOrId) =>
+    item.cartKey === String(targetKeyOrId) || item.id === targetKeyOrId;
+
+  const updateQty = useCallback((keyOrId, qty) => {
+    const parsedQty = Number(qty);
+    if (parsedQty < 1) {
+      setItems((prev) => prev.filter((item) => !matchesTarget(item, keyOrId)));
       return;
     }
     setItems((prev) =>
       prev.map((item) =>
-        item.id === id ? { ...item, qty: Math.max(1, qty) } : item,
+        matchesTarget(item, keyOrId)
+          ? { ...item, qty: Math.max(1, parsedQty) }
+          : item,
       ),
     );
   }, []);
 
-  const removeItem = useCallback((id) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+  const removeItem = useCallback((keyOrId) => {
+    setItems((prev) => prev.filter((item) => !matchesTarget(item, keyOrId)));
   }, []);
 
   const clearCart = useCallback(() => {
@@ -73,8 +104,8 @@ export const CartProvider = ({ children, currency = "₴" }) => {
   }, []);
 
   const applyPromoCode = useCallback(async (code) => {
-    const normalized = code.trim().toUpperCase();
-    const promo = MOCK_PROMO_CODES[normalized];
+    const normalized = String(code || "").trim().toUpperCase();
+    const promo = PROMO_CODES[normalized];
 
     if (promo) {
       setPromoCode({
@@ -85,7 +116,10 @@ export const CartProvider = ({ children, currency = "₴" }) => {
       return { success: true, message: `Промокод ${normalized} застосовано!` };
     }
 
-    return { success: false, message: "Невірний промокод. Спробуйте інший." };
+    return {
+      success: false,
+      message: "Невірний промокод. Спробуйте SALE10, SAVE50 або WELCOME.",
+    };
   }, []);
 
   const removePromoCode = useCallback(() => {
@@ -106,11 +140,21 @@ export const CartProvider = ({ children, currency = "₴" }) => {
       }
     }
     const total = Math.max(0, subtotal - discount);
+    const freeShippingRemaining = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
+    const freeShippingProgress = Math.min(
+      100,
+      Math.round((total / FREE_SHIPPING_THRESHOLD) * 100),
+    );
+
     return {
       subtotal,
       discount,
       total,
       itemsCount: items.reduce((sum, item) => sum + item.qty, 0),
+      freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+      freeShippingRemaining,
+      freeShippingProgress,
+      hasFreeShipping: total >= FREE_SHIPPING_THRESHOLD && items.length > 0,
     };
   }, [items, promoCode]);
 

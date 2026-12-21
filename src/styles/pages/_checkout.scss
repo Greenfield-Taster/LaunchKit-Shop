@@ -694,4 +694,18 @@
       text-decoration: underline;
     }
   }
+
+  &__delivery-grid {
+    margin-bottom: v.$spacing-5;
+  }
+
+  &__section-error--spaced {
+    margin-top: v.$spacing-3;
+  }
+
+  &__item-variant {
+    font-size: v.$font-size-xs;
+    color: v.$color-text-secondary;
+    margin-bottom: 2px;
+  }
 }

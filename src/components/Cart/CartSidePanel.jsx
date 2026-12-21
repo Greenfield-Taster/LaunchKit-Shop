@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../hooks/useCart";
+import { useToast } from "../../hooks/useToast";
+import { Truck } from "lucide-react";
 import useScrollLock from "../../hooks/useScrollLock";
 import useFocusTrap from "../../hooks/useFocusTrap";
 import CartItemCompact from "./CartItemCompact";
@@ -21,6 +23,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
     removePromoCode,
   } = useCart();
 
+  const toast = useToast();
   const [promoInput, setPromoInput] = useState("");
   const [promoMessage, setPromoMessage] = useState({ text: "", type: "" });
   const panelRef = useRef(null);
@@ -56,6 +59,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
 
     if (result.success) {
       setPromoInput("");
+      toast?.success(result.message);
     }
   };
 
@@ -139,10 +143,32 @@ const CartSidePanel = ({ isOpen, onClose }) => {
             </div>
           ) : (
             <>
+              <div className="cart-side-panel__shipping-bar">
+                <div className="cart-side-panel__shipping-header">
+                  <Truck size={16} className="cart-side-panel__shipping-icon" />
+                  {totals.hasFreeShipping ? (
+                    <span>Ви отримали безкоштовну доставку!</span>
+                  ) : (
+                    <span>
+                      До безкоштовної доставки ще{" "}
+                      <strong>
+                        {totals.freeShippingRemaining.toLocaleString("uk-UA")} {currency}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+                <div className="cart-side-panel__shipping-track">
+                  <div
+                    className="cart-side-panel__shipping-fill"
+                    style={{ width: `${totals.freeShippingProgress}%` }}
+                  />
+                </div>
+              </div>
+
               <div className="cart-side-panel__items">
                 {items.map((item) => (
                   <CartItemCompact
-                    key={item.id}
+                    key={item.cartKey || item.id}
                     item={item}
                     onUpdateQty={updateQty}
                     onRemove={removeItem}
@@ -169,13 +195,13 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                             ? "cart-side-panel__promo-input--success"
                             : ""
                         }`}
-                        placeholder="ПРОМОКОД"
+                        placeholder="ПРОМОКОД (WELCOME)"
                         value={promoInput}
                         onChange={(e) => {
                           const value = e.target.value
                             .toUpperCase()
                             .replace(/[^A-Z0-9]/g, "");
-                          if (value.length <= 6) {
+                          if (value.length <= 16) {
                             setPromoInput(value);
 
                             if (promoMessage.text) {
@@ -183,7 +209,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                             }
                           }
                         }}
-                        maxLength={6}
+                        maxLength={16}
                       />
                       {promoInput && (
                         <button
@@ -215,7 +241,7 @@ const CartSidePanel = ({ isOpen, onClose }) => {
                     <button
                       type="submit"
                       className="cart-side-panel__promo-button"
-                      disabled={promoInput.length !== 6 || promoLoading}
+                      disabled={promoInput.trim().length < 3 || promoLoading}
                     >
                       {promoLoading ? "Перевірка..." : "Застосувати"}
                     </button>

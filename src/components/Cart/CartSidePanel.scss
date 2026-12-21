@@ -663,3 +663,39 @@
     }
   }
 }
+
+.cart-side-panel__shipping-bar {
+  padding: v.$spacing-3 v.$spacing-4;
+  border-radius: v.$radius-md;
+  background: v.$brand-primary-50;
+  border: 1px solid v.$brand-primary-200;
+}
+
+.cart-side-panel__shipping-header {
+  display: flex;
+  align-items: center;
+  gap: v.$spacing-2;
+  font-size: v.$font-size-sm;
+  font-weight: v.$font-weight-medium;
+  margin-bottom: v.$spacing-2;
+  color: v.$color-text-primary;
+}
+
+.cart-side-panel__shipping-icon {
+  color: v.$brand-primary-600;
+  flex-shrink: 0;
+}
+
+.cart-side-panel__shipping-track {
+  height: 6px;
+  border-radius: v.$radius-full;
+  background: v.$brand-primary-100;
+  overflow: hidden;
+}
+
+.cart-side-panel__shipping-fill {
+  height: 100%;
+  background: v.$brand-primary-500;
+  border-radius: v.$radius-full;
+  transition: width 250ms ease;
+}

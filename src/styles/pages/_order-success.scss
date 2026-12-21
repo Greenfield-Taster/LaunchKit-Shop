@@ -1,0 +1,149 @@
+@use "../variables" as v;
+
+.order-success {
+  min-height: calc(100vh - 200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: v.$spacing-12 v.$spacing-4;
+
+  &__card {
+    width: 100%;
+    max-width: 600px;
+    background: v.$neutral-0;
+    border: 1px solid v.$color-border;
+    border-radius: v.$radius-xl;
+    box-shadow: v.$shadow-md;
+    padding: v.$spacing-10 v.$spacing-8;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: v.$spacing-5;
+
+    @media (max-width: v.$breakpoint-sm) {
+      padding: v.$spacing-8 v.$spacing-5;
+    }
+  }
+
+  &__badge {
+    width: 80px;
+    height: 80px;
+    border-radius: v.$radius-full;
+    background: v.$success-light;
+    color: v.$success-dark;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__title {
+    font-size: v.$font-size-3xl;
+    font-weight: v.$font-weight-bold;
+    color: v.$color-text-primary;
+  }
+
+  &__subtitle {
+    font-size: v.$font-size-base;
+    color: v.$color-text-secondary;
+    line-height: v.$line-height-relaxed;
+    max-width: 480px;
+  }
+
+  &__details {
+    width: 100%;
+    text-align: left;
+    background: v.$neutral-50;
+    border: 1px solid v.$color-border;
+    border-radius: v.$radius-lg;
+    padding: v.$spacing-5;
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-4;
+  }
+
+  &__meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: v.$spacing-4;
+
+    @media (max-width: v.$breakpoint-sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__meta-item {
+    display: flex;
+    align-items: flex-start;
+    gap: v.$spacing-2;
+    font-size: v.$font-size-sm;
+    color: v.$color-text-primary;
+
+    svg {
+      color: v.$brand-primary-500;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    p {
+      color: v.$color-text-secondary;
+      font-size: v.$font-size-xs;
+      margin-top: 2px;
+    }
+  }
+
+  &__meta-label {
+    display: block;
+    font-size: v.$font-size-xs;
+    color: v.$color-text-secondary;
+  }
+
+  &__items {
+    border-top: 1px solid v.$color-border;
+    padding-top: v.$spacing-3;
+    display: flex;
+    flex-direction: column;
+    gap: v.$spacing-2;
+  }
+
+  &__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: v.$spacing-3;
+    font-size: v.$font-size-sm;
+  }
+
+  &__item-left {
+    display: flex;
+    align-items: center;
+    gap: v.$spacing-2;
+    color: v.$color-text-secondary;
+  }
+
+  &__total {
+    border-top: 1px solid v.$color-border;
+    padding-top: v.$spacing-3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: v.$font-size-lg;
+
+    strong {
+      color: v.$brand-primary-600;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: v.$spacing-3;
+    margin-top: v.$spacing-2;
+
+    .btn {
+      padding: v.$spacing-3 v.$spacing-6;
+      font-size: v.$font-size-base;
+    }
+  }
+}

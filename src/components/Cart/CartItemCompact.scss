@@ -84,6 +84,13 @@
     -webkit-box-orient: vertical;
   }
 
+  &__variant {
+    display: block;
+    margin-top: 2px;
+    font-size: v.$font-size-xs;
+    color: v.$color-text-secondary;
+  }
+
   &__remove {
     flex-shrink: 0;
     width: 24px;

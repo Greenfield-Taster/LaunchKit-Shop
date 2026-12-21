@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { useOrders } from "../hooks/useOrders";
+import { useCart } from "../hooks/useCart";
+import { useToast } from "../hooks/useToast";
 import usePageMeta from "../hooks/usePageMeta";
 import { SEO } from "../utils/seoData";
 import {
@@ -18,62 +21,32 @@ import {
   Clock,
   XCircle,
   AlertCircle,
+  RotateCcw,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "../styles/pages/_profile.scss";
 
-const MOCK_ORDERS = [
-  {
-    id: "ORD-2026-001",
-    date: "2026-03-01",
-    total: 4500,
-    status: "delivered",
-    items: [
-      { id: 1, name: "Товар А", quantity: 2, price: 1500, total: 3000 },
-      { id: 2, name: "Товар Б", quantity: 1, price: 1500, total: 1500 },
-    ],
-    deliveryMethod: "Нова Пошта",
-    paymentMethod: "Картка онлайн",
-  },
-  {
-    id: "ORD-2026-002",
-    date: "2026-02-20",
-    total: 2300,
-    status: "shipping",
-    items: [
-      { id: 3, name: "Товар В", quantity: 1, price: 2300, total: 2300 },
-    ],
-    deliveryMethod: "Кур'єр",
-    paymentMethod: "Оплата при отриманні",
-  },
-  {
-    id: "ORD-2026-003",
-    date: "2026-02-10",
-    total: 8700,
-    status: "pending",
-    items: [
-      { id: 4, name: "Товар Г", quantity: 3, price: 2900, total: 8700 },
-    ],
-    deliveryMethod: "Самовивіз",
-    paymentMethod: "Картка онлайн",
-  },
-  {
-    id: "ORD-2026-004",
-    date: "2026-01-15",
-    total: 1200,
-    status: "cancelled",
-    items: [
-      { id: 5, name: "Товар Д", quantity: 1, price: 1200, total: 1200 },
-    ],
-    deliveryMethod: "Нова Пошта",
-    paymentMethod: "Оплата при отриманні",
-  },
-];
-
 const Profile = () => {
   usePageMeta(SEO.profile);
   const { user, logout, updateUser, isAuthenticated, isLoading } = useAuth();
+  const { orders } = useOrders();
+  const { addItem } = useCart();
+  const toast = useToast();
   const navigate = useNavigate();
+
+  const handleReorder = (order) => {
+    order.items.forEach((item) => {
+      addItem({
+        id: item.id,
+        title: item.name,
+        variant: item.variant || undefined,
+        price: item.price,
+        image: item.image || "/image-placeholder.png",
+        qty: item.quantity || 1,
+      });
+    });
+    toast?.success(`Товари із замовлення ${order.id} додано в кошик!`);
+  };
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -347,14 +320,14 @@ const Profile = () => {
             </h3>
           </div>
 
-          {MOCK_ORDERS.length === 0 ? (
+          {orders.length === 0 ? (
             <div className="profile-orders-empty">
               <Package size={48} />
               <p>У вас поки немає замовлень</p>
             </div>
           ) : (
             <div className="profile-orders-list">
-              {MOCK_ORDERS.map((order) => {
+              {orders.map((order) => {
                 const statusConfig = getStatusConfig(order.status);
                 const StatusIcon = statusConfig.icon;
 
@@ -380,10 +353,13 @@ const Profile = () => {
                     </div>
 
                     <div className="order-card__items">
-                      {order.items.map((item) => (
-                        <div key={item.id} className="order-item">
+                      {order.items.map((item, idx) => (
+                        <div key={`${item.id}-${idx}`} className="order-item">
                           <div className="order-item__details">
-                            <h4 className="order-item__name">{item.name}</h4>
+                            <h4 className="order-item__name">
+                              {item.name}
+                              {item.variant ? ` (${item.variant})` : ""}
+                            </h4>
                           </div>
                           <div className="order-item__pricing">
                             <span className="order-item__qty-price">
@@ -402,16 +378,31 @@ const Profile = () => {
                       <div className="order-card__info">
                         <div className="order-card__delivery">
                           <Truck size={16} />
-                          <span>{order.deliveryMethod}</span>
+                          <span>
+                            {order.deliveryMethod}
+                            {order.deliveryAddress
+                              ? ` · ${order.deliveryAddress}`
+                              : ""}
+                          </span>
                         </div>
-                        <div className="order-card__total">
-                          <CreditCard size={16} />
-                          <span className="order-card__total-label">
-                            Загальна сума:
-                          </span>
-                          <span className="order-card__total-value">
-                            {Number(order.total).toLocaleString("uk-UA")} грн
-                          </span>
+                        <div className="order-card__actions-row">
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline"
+                            onClick={() => handleReorder(order)}
+                          >
+                            <RotateCcw size={14} />
+                            <span>Повторити</span>
+                          </button>
+                          <div className="order-card__total">
+                            <CreditCard size={16} />
+                            <span className="order-card__total-label">
+                              Загальна сума:
+                            </span>
+                            <span className="order-card__total-value">
+                              {Number(order.total).toLocaleString("uk-UA")} грн
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </div>

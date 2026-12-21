@@ -4,29 +4,30 @@ import "./CartItemCompact.scss";
 const FALLBACK_IMAGE = "/image-placeholder.png";
 
 const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
-  const { id, title, price, qty, image = FALLBACK_IMAGE } = item;
+  const { id, cartKey, title, variant, price, qty, image = FALLBACK_IMAGE } = item;
+  const itemKey = cartKey || id;
   const [imageLoaded, setImageLoaded] = useState(false);
   const handleImageLoad = useCallback(() => setImageLoaded(true), []);
 
   const handleQtyChange = (e) => {
     const newQty = parseInt(e.target.value, 10);
     if (!isNaN(newQty) && newQty >= 1) {
-      onUpdateQty(id, newQty);
+      onUpdateQty(itemKey, newQty);
     }
   };
 
   const handleIncrement = () => {
-    onUpdateQty(id, qty + 1);
+    onUpdateQty(itemKey, qty + 1);
   };
 
   const handleDecrement = () => {
     if (qty > 1) {
-      onUpdateQty(id, qty - 1);
+      onUpdateQty(itemKey, qty - 1);
     }
   };
 
   const handleRemove = () => {
-    onRemove(id);
+    onRemove(itemKey);
   };
 
   const itemTotal = price * qty;
@@ -45,7 +46,12 @@ const CartItemCompact = ({ item, onUpdateQty, onRemove, currency = "₴" }) => {
 
       <div className="cart-item-compact__content">
         <div className="cart-item-compact__header">
-          <h4 className="cart-item-compact__title">{title}</h4>
+          <div>
+            <h4 className="cart-item-compact__title">{title}</h4>
+            {variant && (
+              <span className="cart-item-compact__variant">{variant}</span>
+            )}
+          </div>
           <button
             className="cart-item-compact__remove"
             onClick={handleRemove}
