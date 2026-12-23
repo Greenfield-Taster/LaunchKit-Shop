@@ -94,36 +94,110 @@ export function getContrastTextColor(bgHex, darkFallback = "#1a1919") {
     : darkFallback;
 }
 
-export function generatePalette(hex) {
-  const normalized = normalizeHex(hex);
-  const base = hexToHSL(normalized);
+export const COLOR_PRESETS = [
+  {
+    id: "terracotta",
+    label: "Warm Terracotta",
+    hint: "Earthy artisan & lifestyle",
+    primaryHex: "#a66e4a",
+    secondaryHex: "#3d8b7d",
+  },
+  {
+    id: "violet",
+    label: "Royal Violet",
+    hint: "Modern SaaS & creative studio",
+    primaryHex: "#6c3ce0",
+    secondaryHex: "#10b981",
+  },
+  {
+    id: "tokyo-night",
+    label: "Tokyo Night",
+    hint: "Deep indigo & electric cyan",
+    primaryHex: "#5b7cfa",
+    secondaryHex: "#2ac3de",
+  },
+  {
+    id: "ocean",
+    label: "Ocean Breeze",
+    hint: "Clean tech & trustworthy blue",
+    primaryHex: "#0284c7",
+    secondaryHex: "#f59e0b",
+  },
+  {
+    id: "emerald",
+    label: "Nordic Emerald",
+    hint: "Calm forest & eco brands",
+    primaryHex: "#059669",
+    secondaryHex: "#d97706",
+  },
+  {
+    id: "solarized-sand",
+    label: "Editorial Sand",
+    hint: "Minimalist luxury & warm neutrals",
+    primaryHex: "#b45309",
+    secondaryHex: "#0d9488",
+  },
+  {
+    id: "rose",
+    label: "Rose Studio",
+    hint: "Beauty, fashion & boutique",
+    primaryHex: "#e11d48",
+    secondaryHex: "#6366f1",
+  },
+  {
+    id: "colorblind",
+    label: "Colorblind-Friendly",
+    hint: "Accessible Okabe-Ito blue & amber",
+    primaryHex: "#0072b2",
+    secondaryHex: "#e69f00",
+  },
+];
 
-  const primary = {
+export function getColorPreset(id) {
+  if (!id || typeof id !== "string") return null;
+  const clean = id.trim().toLowerCase();
+  return COLOR_PRESETS.find((p) => p.id === clean) || null;
+}
+
+function buildScaleFromHex(normalizedHex) {
+  const base = hexToHSL(normalizedHex);
+  return {
     50: hslToHex(base.h, Math.min(base.s * 0.3, 30), 96),
     100: hslToHex(base.h, Math.min(base.s * 0.4, 35), 91),
     200: hslToHex(base.h, Math.min(base.s * 0.5, 40), 82),
     300: hslToHex(base.h, base.s * 0.7, 68),
     400: hslToHex(base.h, base.s * 0.85, 55),
-    500: normalized,
+    500: normalizedHex,
     600: hslToHex(base.h, base.s * 1.05, Math.max(12, base.l * 0.82)),
     700: hslToHex(base.h, base.s * 1.1, Math.max(10, base.l * 0.65)),
     800: hslToHex(base.h, base.s * 1.1, Math.max(8, base.l * 0.45)),
     900: hslToHex(base.h, base.s * 1.1, Math.max(6, base.l * 0.28)),
   };
+}
 
-  const secH = (base.h + 180) % 360;
-  const secondary = {
-    50: hslToHex(secH, Math.min(base.s * 0.3, 30), 96),
-    100: hslToHex(secH, Math.min(base.s * 0.4, 35), 91),
-    200: hslToHex(secH, Math.min(base.s * 0.5, 40), 82),
-    300: hslToHex(secH, base.s * 0.7, 68),
-    400: hslToHex(secH, base.s * 0.85, 55),
-    500: hslToHex(secH, base.s * 0.9, base.l),
-    600: hslToHex(secH, base.s * 0.95, Math.max(12, base.l * 0.82)),
-    700: hslToHex(secH, base.s, Math.max(10, base.l * 0.65)),
-    800: hslToHex(secH, base.s, Math.max(8, base.l * 0.45)),
-    900: hslToHex(secH, base.s, Math.max(6, base.l * 0.28)),
-  };
+export function generatePalette(hex, options = {}) {
+  const normalized = normalizeHex(hex);
+  const base = hexToHSL(normalized);
+  const primary = buildScaleFromHex(normalized);
+
+  let secondary;
+  if (options.secondaryHex && isValidHex(options.secondaryHex)) {
+    secondary = buildScaleFromHex(normalizeHex(options.secondaryHex));
+  } else {
+    const secH = (base.h + 180) % 360;
+    secondary = {
+      50: hslToHex(secH, Math.min(base.s * 0.3, 30), 96),
+      100: hslToHex(secH, Math.min(base.s * 0.4, 35), 91),
+      200: hslToHex(secH, Math.min(base.s * 0.5, 40), 82),
+      300: hslToHex(secH, base.s * 0.7, 68),
+      400: hslToHex(secH, base.s * 0.85, 55),
+      500: hslToHex(secH, base.s * 0.9, base.l),
+      600: hslToHex(secH, base.s * 0.95, Math.max(12, base.l * 0.82)),
+      700: hslToHex(secH, base.s, Math.max(10, base.l * 0.65)),
+      800: hslToHex(secH, base.s, Math.max(8, base.l * 0.45)),
+      900: hslToHex(secH, base.s, Math.max(6, base.l * 0.28)),
+    };
+  }
 
   const neutralSat = Math.min(base.s * 0.15, 8);
   const neutrals = {
@@ -162,15 +236,31 @@ export function buildColorBlock(palette) {
   return lines.join("\n");
 }
 
+function colorBlock(hex, glyph = "██") {
+  const { r, g, b } = hexToRGB(hex);
+  return `\x1b[38;2;${r};${g};${b}m${glyph}\x1b[0m`;
+}
+
+export function renderInlineSwatches(palette) {
+  const keyColors = [
+    palette.primary[500],
+    palette.primary[300],
+    palette.secondary[500],
+    palette.neutrals[200],
+    palette.neutrals[700],
+  ];
+  return keyColors.map((hex) => colorBlock(hex, "██")).join(" ");
+}
+
+export function renderCustomSwatchesPlaceholder() {
+  const spectrum = ["#ef4444", "#f59e0b", "#10b981", "#3b82f6", "#a855f7"];
+  return spectrum.map((hex) => colorBlock(hex, "▒▒")).join(" ");
+}
+
 const SCALE_STEPS = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900"];
 
 export function renderTerminalPalettePreview(palette) {
-  const swatch = (hex) => {
-    const { r, g, b } = hexToRGB(hex);
-    return `\x1b[38;2;${r};${g};${b}m██\x1b[0m`;
-  };
-
-  const buildRow = (scale) => SCALE_STEPS.map((s) => swatch(scale[s])).join("");
+  const buildRow = (scale) => SCALE_STEPS.map((s) => colorBlock(scale[s], "██")).join("");
 
   return [
     `  │  ${"Primary".padEnd(11)}${buildRow(palette.primary)}  \x1b[2m${palette.primary[500]}\x1b[0m`,
@@ -210,6 +300,7 @@ export function parseCliArgs(argv) {
     name: "",
     brand: "",
     color: "",
+    preset: "",
     pm: "",
     install: true,
     git: false,
@@ -230,6 +321,8 @@ export function parseCliArgs(argv) {
       args.brand = argv[++i];
     } else if ((token === "--color" || token === "-c") && argv[i + 1]) {
       args.color = argv[++i];
+    } else if ((token === "--preset" || token === "-p") && argv[i + 1]) {
+      args.preset = argv[++i];
     } else if (token === "--pm" && argv[i + 1]) {
       args.pm = argv[++i];
     } else if (!token.startsWith("-") && !args.name) {

@@ -1,5 +1,13 @@
 import { createInterface, emitKeypressEvents } from "readline";
 import { spawn } from "child_process";
+import {
+  COLOR_PRESETS,
+  isValidHex,
+  normalizeHex,
+  generatePalette,
+  renderInlineSwatches,
+  renderCustomSwatchesPlaceholder,
+} from "./palette.js";
 
 export function formatStartCommand(packageSlug, pm, installed) {
   const runDev = pm === "npm" ? "npm run dev" : `${pm} dev`;
@@ -247,7 +255,7 @@ export function promptConfirm({
   });
 }
 
-export function promptSelect({ message, options, initialIndex = 0 }) {
+export function promptSelect({ message, options, initialIndex = 0, footer }) {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     return Promise.resolve(options[initialIndex]?.value);
   }
@@ -255,6 +263,10 @@ export function promptSelect({ message, options, initialIndex = 0 }) {
   return new Promise((res) => {
     let cursor = Math.max(0, Math.min(initialIndex, options.length - 1));
     let renderedLines = 0;
+    const hasSwatches = options.some((o) => Boolean(o.swatches));
+    const maxLabelLen = hasSwatches
+      ? Math.max(...options.map((o) => o.label.length))
+      : 0;
 
     const clearRendered = () => {
       if (renderedLines > 0) {
@@ -274,10 +286,29 @@ export function promptSelect({ message, options, initialIndex = 0 }) {
       options.forEach((opt, idx) => {
         const active = idx === cursor;
         const radio = active ? "\x1b[36m●\x1b[0m" : "\x1b[2m○\x1b[0m";
-        const label = active ? `\x1b[1m${opt.label}\x1b[0m` : opt.label;
-        const hint = opt.hint ? ` \x1b[2m— ${opt.hint}\x1b[0m` : "";
-        lines.push(`  │  ${radio} ${label}${hint}`);
+
+        if (hasSwatches) {
+          const pad = " ".repeat(Math.max(0, maxLabelLen - opt.label.length));
+          const label = active
+            ? `\x1b[1m${opt.label}\x1b[0m${pad}`
+            : `${opt.label}${pad}`;
+          const swatches = opt.swatches ? `  ${opt.swatches}` : "";
+          const hint = opt.hint ? `  \x1b[2m${opt.hint}\x1b[0m` : "";
+          lines.push(`  │  ${radio} ${label}${swatches}${hint}`);
+        } else {
+          const label = active ? `\x1b[1m${opt.label}\x1b[0m` : opt.label;
+          const hint = opt.hint ? ` \x1b[2m— ${opt.hint}\x1b[0m` : "";
+          lines.push(`  │  ${radio} ${label}${hint}`);
+        }
       });
+
+      if (typeof footer === "function") {
+        const footerLine = footer(options[cursor], cursor);
+        if (footerLine) {
+          lines.push("  │");
+          lines.push(`  │  ${footerLine}`);
+        }
+      }
 
       renderedLines = lines.length;
       process.stdout.write(lines.join("\n"));
@@ -310,8 +341,11 @@ export function promptSelect({ message, options, initialIndex = 0 }) {
         const chosen = options[cursor];
         clearRendered();
         cleanup();
+        const swatchSuffix = chosen.summarySwatches
+          ? `  ${chosen.summarySwatches}`
+          : "";
         process.stdout.write(
-          `  \x1b[32m◇\x1b[0m  ${message}: \x1b[2m${chosen.summary || chosen.label}\x1b[0m\n`
+          `  \x1b[32m◇\x1b[0m  ${message}: \x1b[2m${chosen.summary || chosen.label}\x1b[0m${swatchSuffix}\n`
         );
         res(chosen.value);
       }
@@ -324,6 +358,88 @@ export function promptSelect({ message, options, initialIndex = 0 }) {
     process.stdin.on("keypress", onKeypress);
     render();
   });
+}
+
+export async function promptColorScheme({
+  defaultPresetId = "terracotta",
+  defaultHex = "#a66e4a",
+} = {}) {
+  const presetEntries = COLOR_PRESETS.map((preset) => {
+    const palette = generatePalette(preset.primaryHex, {
+      secondaryHex: preset.secondaryHex,
+    });
+    const swatches = renderInlineSwatches(palette);
+    return {
+      value: preset.id,
+      label: preset.label,
+      swatches,
+      summarySwatches: swatches,
+      hint: preset.hint,
+      preset,
+      palette,
+    };
+  });
+
+  const options = [
+    ...presetEntries,
+    {
+      value: "custom",
+      label: "Custom hex color...",
+      swatches: renderCustomSwatchesPlaceholder(),
+      hint: "Enter your own #hex brand color",
+      summary: "Custom hex color",
+    },
+  ];
+
+  const defaultIdx = Math.max(
+    0,
+    presetEntries.findIndex((entry) => entry.value === defaultPresetId)
+  );
+
+  const selectedId = await promptSelect({
+    message: "Choose your color scheme",
+    options,
+    initialIndex: defaultIdx,
+    footer: (opt) => {
+      if (opt.preset) {
+        return `\x1b[2mPrimary ${opt.preset.primaryHex}  •  Secondary ${opt.preset.secondaryHex}  •  Text on CTA ${opt.palette.onPrimary}\x1b[0m`;
+      }
+      return "\x1b[2mGenerates full Primary, Secondary & Neutral 50–900 scales from any #hex\x1b[0m";
+    },
+  });
+
+  if (selectedId !== "custom") {
+    const found = presetEntries.find((entry) => entry.value === selectedId);
+    return {
+      presetId: found.preset.id,
+      presetLabel: found.preset.label,
+      primaryHex: found.preset.primaryHex,
+      secondaryHex: found.preset.secondaryHex,
+      palette: found.palette,
+    };
+  }
+
+  console.log("  │");
+  while (true) {
+    const customInput = await promptText("Brand hex color", defaultHex);
+    if (isValidHex(customInput)) {
+      const normalized = normalizeHex(customInput);
+      const palette = generatePalette(normalized);
+      console.log(
+        `  \x1b[32m◇\x1b[0m  Custom palette: \x1b[2m${normalized}\x1b[0m  ${renderInlineSwatches(palette)}`
+      );
+      return {
+        presetId: "custom",
+        presetLabel: "Custom",
+        primaryHex: normalized,
+        secondaryHex: "",
+        palette,
+      };
+    }
+    console.log(
+      `  │  \x1b[33m▲ Enter a valid 3- or 6-digit hex color (e.g. ${defaultHex} or #0ea5e9)\x1b[0m`
+    );
+  }
 }
 
 export function promptMultiSelect({
