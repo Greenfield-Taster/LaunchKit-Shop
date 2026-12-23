@@ -22,7 +22,7 @@ npx @greenfield-taster/launchkit-shop@latest
 Non-interactive CLI flags:
 
 ```bash
-npx @greenfield-taster/launchkit-shop my-shop --brand "My Shop" --color #2563eb --git -y
+npx @greenfield-taster/launchkit-shop my-shop --brand "My Shop" --preset tokyo-night --git -y
 ```
 
 Then start the dev server (single copyable command, also offered for 1-key clipboard copy at the end of the CLI):
@@ -37,7 +37,8 @@ cd my-shop && npm run dev
 |---|---|---|
 | `<name>` or `--name <slug>` | Target folder and valid npm package slug | Prompted |
 | `--brand "<Name>"` | Display brand name written to Header, Footer, `storeInfo.js`, `seoData.js`, and `index.html` | `<name>` |
-| `-c, --color <hex>` | Primary brand hex color (`#rgb` or `#rrggbb`) | `#a66e4a` |
+| `-p, --preset <id>` | Built-in color scheme (`terracotta`, `violet`, `tokyo-night`, `ocean`, `emerald`, `solarized-sand`, `rose`, `colorblind`) | `terracotta` |
+| `-c, --color <hex>` | Custom primary brand hex color (`#rgb` or `#rrggbb`) | `#a66e4a` |
 | `--pm <npm\|pnpm\|yarn\|bun>` | Package manager used to install dependencies | Auto-detected |
 | `--git` | Initialize a fresh Git repository in the generated folder | `false` |
 | `--no-install` | Skip running package installation | `false` |
@@ -45,8 +46,9 @@ cd my-shop && npm run dev
 
 All storefront UI copy, sample products, shipping presets, legal modals, and CLI prompts are written in clean English out of the box and live in plain, easy-to-edit files.
 
-## What's new in 1.4.0
+## What's new in 1.5.0
 
+- **Visual color scheme picker with live 5-swatch previews** — pick from 8 designer & accessible color schemes (`Warm Terracotta`, `Royal Violet`, `Tokyo Night`, `Ocean Breeze`, `Nordic Emerald`, `Editorial Sand`, `Rose Studio`, and Okabe-Ito `Colorblind-Friendly`) with 5 ANSI truecolor swatches (`██ ██ ██ ██ ██`) rendered right beside each scheme name, or choose `Custom hex color...` to generate scales from any `#hex`.
 - **Step-by-step install, Git & GitHub repository setup** — clear sequential `Yes / No` prompts ask whether to install dependencies now and whether to initialize Git. Choosing Git initializes `main` with an initial commit and lets you link your GitHub account, create a new Public or Private GitHub repository, and push automatically (via GitHub CLI `gh` or a Personal Access Token), or connect an existing remote URL.
 - **Streamlined launch & clipboard step** — choose straight between starting the Vite dev server immediately (`Start dev server now`) or copying the combined `cd <project> && npm run dev` command to your clipboard and exiting cleanly.
 - **100% English CLI & storefront** — every wizard prompt, status line, sample product, shipping preset, checkout flow, legal modal, and notification is written in clean English.

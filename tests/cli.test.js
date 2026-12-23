@@ -4,6 +4,9 @@ import { existsSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
 import {
+  COLOR_PRESETS,
+  getColorPreset,
+  renderInlineSwatches,
   isValidHex,
   normalizeHex,
   generatePalette,
@@ -33,6 +36,23 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
     expect(brightPalette.onPrimary).not.toBe("#ffffff");
   });
 
+  it("exposes 8 curated color presets with custom secondary pairings and 5-swatch previews", () => {
+    expect(COLOR_PRESETS).toHaveLength(8);
+    for (const preset of COLOR_PRESETS) {
+      expect(isValidHex(preset.primaryHex)).toBe(true);
+      expect(isValidHex(preset.secondaryHex)).toBe(true);
+      const pal = generatePalette(preset.primaryHex, {
+        secondaryHex: preset.secondaryHex,
+      });
+      expect(pal.primary[500]).toBe(preset.primaryHex);
+      expect(pal.secondary[500]).toBe(preset.secondaryHex);
+      const swatches = renderInlineSwatches(pal);
+      expect((swatches.match(/██/g) || []).length).toBe(5);
+    }
+    expect(getColorPreset("tokyo-night")?.primaryHex).toBe("#5b7cfa");
+    expect(getColorPreset("colorblind")?.secondaryHex).toBe("#e69f00");
+  });
+
   it("normalizes brand names with spaces and punctuation into valid npm package slugs", () => {
     expect(toPackageSlug("Coffee House")).toBe("coffee-house");
     expect(toPackageSlug("My Cool Shop!")).toBe("my-cool-shop");
@@ -43,6 +63,8 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
       "demo-shop",
       "--brand",
       "Demo Store",
+      "--preset",
+      "tokyo-night",
       "--color",
       "#10b981",
       "--no-install",
@@ -52,6 +74,7 @@ describe("LaunchKit-Shop palette & CLI helpers", () => {
     expect(parsed).toMatchObject({
       name: "demo-shop",
       brand: "Demo Store",
+      preset: "tokyo-night",
       color: "#10b981",
       install: false,
       git: true,
@@ -84,7 +107,7 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
 
     const result = await scaffoldShop({
       rawName: "Coffee House",
-      brandColor: "#2563eb",
+      preset: "tokyo-night",
       cwd: tempRoot,
       install: false,
       git: true,
@@ -126,12 +149,13 @@ describe("LaunchKit-Shop scaffoldShop smoke test", () => {
       join(result.projectDir, "src/styles/_variables.scss"),
       "utf-8",
     );
-    expect(vars).toContain("$brand-primary-500: #2563eb;");
+    expect(vars).toContain("$brand-primary-500: #5b7cfa;");
+    expect(vars).toContain("$brand-secondary-500: #2ac3de;");
 
     const favicon = await readFile(
       join(result.projectDir, "public/favicon.svg"),
       "utf-8",
     );
-    expect(favicon).toContain('fill="#2563eb"');
+    expect(favicon).toContain('fill="#5b7cfa"');
   });
 });

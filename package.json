@@ -1,6 +1,6 @@
 {
   "name": "@greenfield-taster/launchkit-shop",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "description": "Run `npx @greenfield-taster/launchkit-shop` — interactive CLI wizard to scaffold a React 19 e-commerce storefront with an auto-generated color palette",
   "keywords": [
